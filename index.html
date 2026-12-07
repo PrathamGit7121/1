@@ -1,0 +1,2873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aqua.store — Living Waters | Luxury Live Aquarium & Fish Boutique</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cormorant Garamond (Editorial) + Plus Jakarta Sans + Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --emerald: #10b981;
+      --emerald-hover: #059669;
+      --coral: #fb7185;
+      --ocean-deep: #041923;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--ocean-deep);
+      color: #ffffff;
+      user-select: none;
+    }
+
+    .font-display { font-family: 'Outfit', sans-serif; }
+    .font-editorial { font-family: 'Cormorant Garamond', serif; }
+
+    /* Full-Viewport Live Aquarium Canvas */
+    #aquariumCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      z-index: 1;
+      cursor: crosshair;
+    }
+
+    /* Editorial Glassmorphism */
+    .glass-bar {
+      background: rgba(5, 24, 36, 0.54);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 12px 36px rgba(2, 12, 20, 0.28);
+    }
+
+    .glass-panel {
+      background: rgba(6, 24, 38, 0.90);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    /* Bottom Dock & Upward Expanding Cards */
+    .dock-scroll {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .dock-scroll::-webkit-scrollbar { display: none; }
+
+    .dock-card-slot {
+      position: relative;
+      width: 132px;
+      min-width: 132px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .dock-card-slot:hover {
+      background-color: #f8fafc;
+    }
+
+    .dock-thumb-wrap {
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+
+    .dock-card-slot:hover .dock-thumb-wrap,
+    .dock-card-slot.is-open .dock-thumb-wrap {
+      transform: translateY(10px) scale(0.86);
+      opacity: 0;
+    }
+
+    .expand-card {
+      position: fixed;
+      bottom: 14px;
+      width: 244px;
+      background: #ffffff;
+      border-radius: 22px;
+      box-shadow: 0 22px 54px rgba(2, 16, 28, 0.42), 0 4px 16px rgba(2, 16, 28, 0.16);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(20px) scale(0.92);
+      transform-origin: bottom center;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+      z-index: 48;
+      overflow: hidden;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
+    .expand-card.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Animations */
+    @keyframes badgePop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.4); }
+      75% { transform: scale(0.92); }
+      100% { transform: scale(1); }
+    }
+    .badge-pop { animation: badgePop 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    @keyframes toastSlide {
+      0% { transform: translate(-50%, -14px) scale(0.95); opacity: 0; }
+      100% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+    }
+    .toast-anim { animation: toastSlide 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.05); }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 999px; }
+
+    /* Print Invoice Styling */
+    @media print {
+      body * { visibility: hidden !important; }
+      #invoicePrintArea, #invoicePrintArea * { visibility: visible !important; }
+      #invoicePrintArea {
+        position: fixed !important;
+        inset: 0 !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding: 32px !important;
+        overflow: visible !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===================================================================== -->
+  <!-- 1. FULL-VIEWPORT LIVE HABITAT & AQUARIUM CANVAS                       -->
+  <!-- ===================================================================== -->
+  <canvas id="aquariumCanvas" aria-label="Interactive Live Habitat Aquarium"></canvas>
+
+  <!-- ===================================================================== -->
+  <!-- 2. FLOATING TOP NAVIGATION BAR                                        -->
+  <!-- ===================================================================== -->
+  <header class="fixed top-0 left-0 right-0 z-30 flex items-center justify-between px-4 sm:px-7 py-3.5 pointer-events-none">
+    <!-- Bespoke Aqua.store Matching SVG Logo -->
+    <a href="#" id="brandLogoBtn" class="pointer-events-auto flex items-center gap-3 group focus:outline-none">
+      <div class="w-11 h-11 rounded-2xl glass-bar flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
+        <!-- Custom SVG: Water Droplet + Minimalist Swimming Fish Arc + Lotus Petal Crown -->
+        <svg class="w-7 h-7" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="logoDropGrad" x1="8" y1="6" x2="32" y2="36" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#34d399"/>
+              <stop offset="55%" stop-color="#14b8a6"/>
+              <stop offset="100%" stop-color="#0284c7"/>
+            </linearGradient>
+            <linearGradient id="logoLotusGrad" x1="14" y1="2" x2="26" y2="12" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#fbcfe8"/>
+              <stop offset="100%" stop-color="#f472b6"/>
+            </linearGradient>
+          </defs>
+          <!-- Subtle Lotus Petal Crown -->
+          <path d="M20 3C21.8 5.6 22.3 8.2 20 10.4C17.7 8.2 18.2 5.6 20 3Z" fill="url(#logoLotusGrad)"/>
+          <path d="M14.2 6.2C16.7 6.8 18.4 8.4 18.4 10.6C16.1 10.5 14.3 8.9 14.2 6.2Z" fill="url(#logoLotusGrad)" opacity="0.82"/>
+          <path d="M25.8 6.2C23.3 6.8 21.6 8.4 21.6 10.6C23.9 10.5 25.7 8.9 25.8 6.2Z" fill="url(#logoLotusGrad)" opacity="0.82"/>
+          <!-- Graceful Water Droplet Silhouette -->
+          <path d="M20 9.5C20 9.5 31 19.6 31 26.8C31 32.8 26.1 37.5 20 37.5C13.9 37.5 9 32.8 9 26.8C9 19.6 20 9.5 20 9.5Z" fill="url(#logoDropGrad)"/>
+          <!-- Curved Minimalist Swimming Fish Negative-Space Arc -->
+          <path d="M13.5 27.6C16.2 23.2 21.2 21.8 26.4 24.4C23.8 28.4 18.8 30.2 13.5 27.6Z" fill="#041923" fill-opacity="0.88"/>
+          <path d="M13.8 27.5L10.4 25.2L11.4 28.1L10.2 30.8L13.8 27.5Z" fill="#041923" fill-opacity="0.88"/>
+          <circle cx="22.8" cy="24.9" r="1.15" fill="#ecfeff"/>
+        </svg>
+      </div>
+      <div class="flex flex-col leading-none">
+        <div class="flex items-baseline gap-0.5">
+          <span class="font-display font-bold text-xl tracking-tight text-white drop-shadow">Aqua</span>
+          <span class="font-display font-semibold text-lg text-emerald-300">.store</span>
+        </div>
+        <span class="text-[9px] font-semibold tracking-[0.28em] text-cyan-100/75 uppercase mt-1">Living Waters</span>
+      </div>
+    </a>
+
+    <!-- Right Navigation Controls -->
+    <div class="pointer-events-auto flex items-center gap-2 sm:gap-2.5">
+      <!-- Search Button -->
+      <button id="openSearchBtn" title="Search 17 Fish Species" class="w-10 h-10 rounded-xl glass-bar flex items-center justify-center text-white/90 hover:text-white hover:bg-white/15 transition-colors">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+      </button>
+
+      <!-- Soundscape Toggle -->
+      <button id="soundToggleBtn" title="Toggle Water Soundscape" class="w-10 h-10 rounded-xl glass-bar flex items-center justify-center text-white/85 hover:text-white hover:bg-white/15 transition-colors">
+        <svg id="soundOffIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="22" y1="9" x2="16" y2="15"></line>
+          <line x1="16" y1="9" x2="22" y2="15"></line>
+        </svg>
+        <svg id="soundOnIcon" class="w-4 h-4 hidden text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+      </button>
+
+      <!-- Auth / User Profile Button -->
+      <div class="relative">
+        <button id="authNavBtn" class="h-10 px-3.5 rounded-xl glass-bar flex items-center gap-2 text-xs font-semibold text-white hover:bg-white/15 transition-colors">
+          <svg class="w-4 h-4 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span id="authNavLabel">Sign In / Register</span>
+        </button>
+
+        <!-- Account Dropdown Menu (Visible when signed in) -->
+        <div id="accountDropdown" class="hidden absolute right-0 mt-2 w-60 rounded-2xl glass-panel shadow-2xl p-2 z-50">
+          <div class="px-3 py-2.5 border-b border-white/10">
+            <div id="acctDropName" class="text-sm font-bold text-white truncate">Member</div>
+            <div id="acctDropEmail" class="text-[11px] text-cyan-100/70 truncate">email@example.com</div>
+            <div id="acctDropBadge" class="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-semibold">
+              10% New Member Discount Active
+            </div>
+          </div>
+          <button id="openOrdersBtn" class="w-full text-left px-3 py-2 mt-1 rounded-xl text-xs font-medium text-white/90 hover:bg-white/10 flex items-center justify-between">
+            <span>My Orders</span>
+            <span id="ordersCountPill" class="px-1.5 py-0.5 rounded-full bg-white/10 text-[10px]">0</span>
+          </button>
+          <button id="signOutBtn" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium text-rose-300 hover:bg-rose-500/15">
+            Sign Out
+          </button>
+        </div>
+      </div>
+
+      <!-- My Tank / Cart Button -->
+      <button id="openCartBtn" title="My Tank & Cart" class="relative h-10 px-3.5 rounded-xl glass-bar flex items-center gap-2 text-white hover:bg-white/15 transition-colors">
+        <svg class="w-4 h-4 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="8" cy="21" r="1"></circle>
+          <circle cx="19" cy="21" r="1"></circle>
+          <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path>
+        </svg>
+        <span class="hidden sm:inline text-xs font-semibold">My Tank</span>
+        <span id="cartBadge" class="min-w-[20px] h-5 px-1.5 rounded-full bg-[#fb7185] text-white text-[11px] font-bold flex items-center justify-center shadow">
+          0
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- 3. SUBTLE CENTER EDITORIAL WATERMARK                                  -->
+  <!-- ===================================================================== -->
+  <div class="fixed inset-0 z-10 flex flex-col items-center justify-center pointer-events-none pb-36 px-4">
+    <div class="text-center opacity-90">
+      <p class="text-[10px] sm:text-xs font-semibold tracking-[0.38em] uppercase text-emerald-200/80 mb-1.5">
+        Curated Live Aquatic Boutique
+      </p>
+      <h1 class="font-editorial italic font-semibold text-4xl sm:text-6xl md:text-7xl tracking-wide text-white/95 drop-shadow-[0_10px_28px_rgba(0,0,0,0.4)]">
+        Living Waters
+      </h1>
+      <p class="mt-2 text-[11px] sm:text-xs font-medium tracking-[0.14em] text-cyan-50/65">
+        Click water to feed fish &bull; Hover any species below to launch into your tank
+      </p>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 4. FLOATING HABITAT & LIGHTING CONTROL BAR                            -->
+  <!-- ===================================================================== -->
+  <div class="fixed left-1/2 -translate-x-1/2 bottom-[148px] sm:bottom-[154px] z-20 max-w-[96vw] flex flex-wrap items-center justify-center gap-2 px-2.5 py-2 rounded-2xl sm:rounded-full glass-bar">
+    <!-- Habitat Switcher -->
+    <div class="flex items-center gap-1 bg-black/20 p-1 rounded-full">
+      <button data-habitat="pond" class="habitat-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-500 text-white transition-all">Pond</button>
+      <button data-habitat="lake" class="habitat-btn px-3 py-1 rounded-full text-[11px] font-semibold text-cyan-100/75 hover:text-white transition-all">Lake</button>
+      <button data-habitat="aquarium" class="habitat-btn px-3 py-1 rounded-full text-[11px] font-semibold text-cyan-100/75 hover:text-white transition-all">Aquarium</button>
+    </div>
+
+    <div class="hidden sm:block w-px h-5 bg-white/15"></div>
+
+    <!-- Lighting Ambience Switcher -->
+    <div class="flex items-center gap-1 bg-black/20 p-1 rounded-full">
+      <button data-lighting="day" class="light-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-white/20 text-white transition-all">Sunlit Day</button>
+      <button data-lighting="dusk" class="light-btn px-3 py-1 rounded-full text-[11px] font-semibold text-cyan-100/75 hover:text-white transition-all">Golden Dusk</button>
+      <button data-lighting="moonlight" class="light-btn px-3 py-1 rounded-full text-[11px] font-semibold text-cyan-100/75 hover:text-white transition-all flex items-center gap-1">
+        <span>Moonlight Biolume</span>
+      </button>
+    </div>
+
+    <div class="hidden sm:block w-px h-5 bg-white/15"></div>
+
+    <!-- Feed Fish Action -->
+    <button id="feedFishBtn" class="px-3.5 py-1.5 rounded-full bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/30 text-amber-200 text-[11px] font-semibold flex items-center gap-1.5 transition-colors">
+      <span class="w-2 h-2 rounded-full bg-amber-300 shadow-[0_0_8px_#fcd34d]"></span>
+      Feed Fish
+    </button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 5. FLOATING BOTTOM CATALOG DOCK (17 SPECIES + CATEGORIES)             -->
+  <!-- ===================================================================== -->
+  <section aria-label="Live Fish Catalog Dock" class="fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md shadow-[0_-10px_40px_rgba(2,16,28,0.42)] flex flex-col">
+    <!-- Category Filter Strip -->
+    <div class="flex items-center justify-between px-3 sm:px-6 py-1.5 border-b border-slate-100 bg-slate-50/80 gap-2 overflow-x-auto dock-scroll">
+      <div id="dockCategoryBar" class="flex items-center gap-1.5 shrink-0">
+        <button data-cat="all" class="dock-cat-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-900 text-white transition-colors">All (17)</button>
+        <button data-cat="community" class="dock-cat-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-white text-slate-600 hover:bg-slate-200/70 border border-slate-200/70 transition-colors">Freshwater Community</button>
+        <button data-cat="centerpiece" class="dock-cat-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-white text-slate-600 hover:bg-slate-200/70 border border-slate-200/70 transition-colors">Centerpiece</button>
+        <button data-cat="cleaners" class="dock-cat-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-white text-slate-600 hover:bg-slate-200/70 border border-slate-200/70 transition-colors">Bottom Cleaners</button>
+        <button data-cat="saltwater" class="dock-cat-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-white text-slate-600 hover:bg-slate-200/70 border border-slate-200/70 transition-colors">Saltwater</button>
+      </div>
+      <div class="hidden md:flex items-center gap-2 text-[11px] text-slate-500 shrink-0">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span>Live-Arrival Oxygen Guarantee</span>
+      </div>
+    </div>
+
+    <!-- Horizontal Scrollable Species Dock + Show All CTA -->
+    <div class="relative h-[94px] sm:h-[100px] flex items-stretch">
+      <!-- Left Scroll Arrow -->
+      <button id="dockPrevBtn" aria-label="Scroll Left" class="w-9 shrink-0 bg-white/95 hover:bg-slate-100 border-r border-slate-100 flex items-center justify-center text-slate-500 hover:text-slate-900 z-10">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+
+      <!-- Scrollable Fish Track -->
+      <div id="fishDockTrack" class="dock-scroll flex-1 flex items-stretch overflow-x-auto divide-x divide-slate-100"></div>
+
+      <!-- Right Scroll Arrow -->
+      <button id="dockNextBtn" aria-label="Scroll Right" class="w-9 shrink-0 bg-white/95 hover:bg-slate-100 border-l border-slate-100 flex items-center justify-center text-slate-500 hover:text-slate-900 z-10">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+
+      <!-- Show All Button -->
+      <button id="showAllBtn" class="w-28 sm:w-40 shrink-0 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1.5 transition-colors">
+        <span>Show All</span>
+        <span class="px-1.5 py-0.5 rounded-md bg-white/20 text-[10px]">17</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Floating Upward-Expanding Dock Card (Positioned dynamically over hovered/tapped slot) -->
+  <div id="floatingExpandCard" class="expand-card"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 6. TOAST NOTIFICATIONS                                                -->
+  <!-- ===================================================================== -->
+  <div id="toastContainer" class="fixed top-20 left-1/2 -translate-x-1/2 z-[70] pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 7. SLIDE-OVER MY TANK / CART DRAWER                                   -->
+  <!-- ===================================================================== -->
+  <div id="cartOverlay" class="fixed inset-0 z-50 hidden">
+    <div id="cartBackdrop" class="absolute inset-0 bg-slate-950/60 backdrop-blur-xs"></div>
+    <aside id="cartPanel" class="absolute top-0 right-0 bottom-0 w-full max-w-md glass-panel text-white shadow-2xl flex flex-col transform translate-x-full transition-transform duration-300 ease-out">
+      <div class="flex items-center justify-between px-6 py-5 border-b border-white/10">
+        <div>
+          <h2 class="font-display font-bold text-xl">My Tank &amp; Cart</h2>
+          <p id="cartSubtitle" class="text-xs text-cyan-100/70 mt-0.5">0 fish selected</p>
+        </div>
+        <button id="closeCartBtn" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Freshwater / Saltwater Advisory Banner -->
+      <div id="cartWaterAdvisory" class="hidden mx-6 mt-4 p-3 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-200 text-xs leading-relaxed">
+        <strong>Habitat Advisory:</strong> Your cart mixes <strong>Freshwater</strong> and <strong>Saltwater</strong> species. They will be packed separately, and require separate home tanks.
+      </div>
+
+      <!-- Guest 10% Off Prompt -->
+      <div id="cartGuestPromo" class="mx-6 mt-4 p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-between gap-2">
+        <div class="text-xs text-emerald-100">
+          <strong class="text-emerald-300">Unlock 10% OFF!</strong> Register a new account to save instantly.
+        </div>
+        <button id="cartQuickRegisterBtn" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-[11px] font-bold shrink-0">
+          Register
+        </button>
+      </div>
+
+      <div id="cartItemsList" class="flex-1 overflow-y-auto custom-scroll px-6 py-4 space-y-3"></div>
+
+      <div class="p-6 border-t border-white/10 bg-slate-950/40 space-y-3">
+        <div class="space-y-1.5 text-sm">
+          <div class="flex justify-between text-cyan-100/75">
+            <span>Subtotal</span>
+            <span id="cartSubtotal">$0.00</span>
+          </div>
+          <div id="cartDiscountRow" class="hidden flex justify-between text-emerald-300 font-medium">
+            <span>New Registration Discount (10%)</span>
+            <span id="cartDiscountAmt">-$0.00</span>
+          </div>
+          <div class="flex justify-between items-baseline pt-2 border-t border-white/10">
+            <span class="font-semibold text-white">Estimated Total</span>
+            <span id="cartTotal" class="font-display font-bold text-2xl text-emerald-300">$0.00</span>
+          </div>
+        </div>
+        <div class="flex gap-2.5 pt-1">
+          <button id="clearCartBtn" class="px-4 py-3 rounded-xl bg-white/10 hover:bg-rose-500/25 text-xs font-semibold text-white/90 transition-colors">
+            Clear
+          </button>
+          <button id="proceedCheckoutBtn" class="flex-1 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-semibold text-sm shadow-lg transition-all">
+            Proceed to Checkout &rarr;
+          </button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 8. FULL 17-SPECIES COLLECTION MODAL                                   -->
+  <!-- ===================================================================== -->
+  <div id="showAllModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5">
+    <div id="showAllBackdrop" class="absolute inset-0 bg-slate-950/70 backdrop-blur-sm"></div>
+    <div class="relative w-full max-w-6xl max-h-[88vh] bg-white text-slate-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col z-10">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 px-6 py-4 border-b border-slate-100 bg-slate-50/70">
+        <div>
+          <h2 class="font-display font-bold text-2xl text-slate-900">Complete Living Waters Collection</h2>
+          <p class="text-xs text-slate-500">17 curated freshwater &amp; saltwater species with live animated previews</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="modalSearchInput" type="text" placeholder="Filter by name, care, water..." class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs w-48 sm:w-56 focus:outline-none focus:border-emerald-500" />
+          <select id="modalCatSelect" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-700 bg-white focus:outline-none focus:border-emerald-500">
+            <option value="all">All Categories (17)</option>
+            <option value="community">Freshwater Community (5)</option>
+            <option value="centerpiece">Freshwater Centerpiece (4)</option>
+            <option value="cleaners">Bottom Cleaners (3)</option>
+            <option value="saltwater">Saltwater Fish (5)</option>
+          </select>
+          <button id="closeShowAllBtn" class="w-9 h-9 rounded-full bg-slate-200/70 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="showAllGrid" class="p-6 overflow-y-auto custom-scroll grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 9. INSTANT SEARCH MODAL                                               -->
+  <!-- ===================================================================== -->
+  <div id="searchModal" class="fixed inset-0 z-50 hidden items-start justify-center pt-20 p-4">
+    <div id="searchBackdrop" class="absolute inset-0 bg-slate-950/65 backdrop-blur-sm"></div>
+    <div class="relative w-full max-w-lg glass-panel rounded-2xl shadow-2xl overflow-hidden z-10">
+      <div class="flex items-center px-4 py-3.5 border-b border-white/10">
+        <svg class="w-5 h-5 text-emerald-400 mr-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input id="quickSearchInput" type="text" placeholder="Search Guppy, Discus, Kuhli Loach, Blue Tang..." class="w-full bg-transparent text-white placeholder-cyan-100/50 text-sm focus:outline-none" />
+        <button id="closeSearchBtn" class="ml-2 text-[11px] font-semibold text-white/70 hover:text-white px-2 py-1 rounded-lg bg-white/10">ESC</button>
+      </div>
+      <div id="quickSearchResults" class="max-h-80 overflow-y-auto custom-scroll p-2 space-y-1"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 10. AUTHENTICATION MODAL (SIGN IN & CREATE ACCOUNT / 10% OFF)         -->
+  <!-- ===================================================================== -->
+  <div id="authModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4">
+    <div id="authBackdrop" class="absolute inset-0 bg-slate-950/75 backdrop-blur-md"></div>
+    <div class="relative w-full max-w-md glass-panel rounded-3xl shadow-2xl overflow-hidden z-10 text-white">
+      <!-- Top Brand Header -->
+      <div class="px-6 pt-6 pb-4 text-center border-b border-white/10 relative">
+        <button id="closeAuthBtn" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+        <div class="inline-flex items-center gap-2 mb-2">
+          <svg class="w-7 h-7" viewBox="0 0 40 40" fill="none">
+            <path d="M20 3C21.8 5.6 22.3 8.2 20 10.4C17.7 8.2 18.2 5.6 20 3Z" fill="#f472b6"/>
+            <path d="M20 9.5C20 9.5 31 19.6 31 26.8C31 32.8 26.1 37.5 20 37.5C13.9 37.5 9 32.8 9 26.8C9 19.6 20 9.5 20 9.5Z" fill="#14b8a6"/>
+            <path d="M13.5 27.6C16.2 23.2 21.2 21.8 26.4 24.4C23.8 28.4 18.8 30.2 13.5 27.6Z" fill="#041923"/>
+          </svg>
+          <span class="font-display font-bold text-xl">Aqua<span class="text-emerald-300">.store</span></span>
+        </div>
+        <!-- Tabs -->
+        <div class="grid grid-cols-2 gap-1 p-1 mt-3 rounded-xl bg-black/25">
+          <button id="tabSignIn" class="py-2 rounded-lg text-xs font-semibold bg-white/15 text-white transition-all">Sign In</button>
+          <button id="tabRegister" class="py-2 rounded-lg text-xs font-semibold text-cyan-100/70 hover:text-white transition-all">Create Account</button>
+        </div>
+      </div>
+
+      <!-- Sign In Form -->
+      <form id="signInForm" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-cyan-100/80 mb-1">Email Address</label>
+          <input id="siEmail" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-sm text-white placeholder-white/40 focus:outline-none focus:border-emerald-400" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-cyan-100/80 mb-1">Password</label>
+          <input id="siPassword" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-sm text-white placeholder-white/40 focus:outline-none focus:border-emerald-400" />
+        </div>
+        <p id="siError" class="hidden text-xs text-rose-300"></p>
+        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-semibold text-sm shadow-lg transition-colors">
+          Sign In to Living Waters
+        </button>
+        <p class="text-center text-xs text-cyan-100/70">
+          New here? <button type="button" id="switchToRegisterLink" class="text-emerald-300 font-semibold hover:underline">Create an account for 10% OFF</button>
+        </p>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" class="hidden p-6 space-y-3.5">
+        <div class="p-3 rounded-xl bg-emerald-500/20 border border-emerald-400/35 text-center">
+          <span class="text-xs font-bold text-emerald-200">Get 10% OFF your first order on new registration!</span>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-cyan-100/80 mb-1">Full Name</label>
+          <input id="regName" type="text" required placeholder="Aarav Sharma" class="w-full px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 text-sm text-white placeholder-white/40 focus:outline-none focus:border-emerald-400" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-cyan-100/80 mb-1">Email</label>
+            <input id="regEmail" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 text-sm text-white placeholder-white/40 focus:outline-none focus:border-emerald-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-cyan-100/80 mb-1">Phone Number</label>
+            <input id="regPhone" type="tel" required placeholder="+91 98765 43210" class="w-full px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 text-sm text-white placeholder-white/40 focus:outline-none focus:border-emerald-400" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-cyan-100/80 mb-1">Password</label>
+            <input id="regPass" type="password" required minlength="6" placeholder="Min 6 chars" class="w-full px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 text-sm text-white placeholder-white/40 focus:outline-none focus:border-emerald-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-cyan-100/80 mb-1">Confirm Password</label>
+            <input id="regPass2" type="password" required minlength="6" placeholder="Repeat password" class="w-full px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 text-sm text-white placeholder-white/40 focus:outline-none focus:border-emerald-400" />
+          </div>
+        </div>
+        <p id="regError" class="hidden text-xs text-rose-300"></p>
+        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-semibold text-sm shadow-lg transition-colors">
+          Create Account &amp; Unlock 10% OFF
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 11. 4-STEP E-COMMERCE CHECKOUT MODAL                                  -->
+  <!-- ===================================================================== -->
+  <div id="checkoutModal" class="fixed inset-0 z-[55] hidden items-center justify-center p-2 sm:p-5">
+    <div id="checkoutBackdrop" class="absolute inset-0 bg-slate-950/75 backdrop-blur-md"></div>
+    <div class="relative w-full max-w-5xl max-h-[92vh] bg-white text-slate-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col z-10">
+      <!-- Checkout Header & Progress Stepper -->
+      <div class="px-6 py-4 bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="font-display font-bold text-lg">Aqua<span class="text-emerald-400">.store</span></span>
+          <span class="text-xs text-slate-400">| Secure Live-Fish Checkout</span>
+        </div>
+        <!-- 4-Step Progress Bar -->
+        <div id="checkoutStepper" class="flex items-center gap-2 text-[11px] font-semibold">
+          <span data-step-ind="1" class="px-2.5 py-1 rounded-full bg-emerald-500 text-white">1. Review</span>
+          <span class="text-slate-600">&rarr;</span>
+          <span data-step-ind="2" class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-400">2. Delivery</span>
+          <span class="text-slate-600">&rarr;</span>
+          <span data-step-ind="3" class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-400">3. Payment</span>
+          <span class="text-slate-600">&rarr;</span>
+          <span data-step-ind="4" class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-400">4. Confirmed</span>
+        </div>
+        <button id="closeCheckoutBtn" class="absolute top-3.5 right-4 sm:static w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Checkout Body -->
+      <div class="flex-1 overflow-y-auto custom-scroll grid grid-cols-1 lg:grid-cols-12">
+        <!-- Left Main Step Area -->
+        <div class="lg:col-span-8 p-6 border-b lg:border-b-0 lg:border-r border-slate-100">
+          <!-- STEP 1: ORDER REVIEW & CARE CHECK -->
+          <div id="coStep1" class="space-y-4">
+            <h3 class="font-display font-bold text-xl text-slate-900">1. Order Review &amp; Care Check</h3>
+            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+              <span><strong>100% Live-Arrival Guarantee:</strong> Every fish is packed in pure medical-grade oxygen with thermal insulation.</span>
+            </div>
+            <div id="coWaterWarning" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
+              <strong>Mixed Water Types Detected:</strong> You have both Freshwater and Saltwater fish. Please ensure you have separate cycled tanks ready.
+            </div>
+            <div id="coGuestDiscountBanner" class="hidden p-4 rounded-2xl bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="text-sm font-bold text-emerald-300">Save 10% Instantly on This Order!</div>
+                <div class="text-xs text-slate-300">Create a free Aqua.store account now without losing your cart.</div>
+              </div>
+              <button id="coInlineRegisterBtn" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-xs font-bold shrink-0">
+                Register &amp; Apply 10% OFF
+              </button>
+            </div>
+            <div id="coReviewItems" class="space-y-2.5"></div>
+            <div class="pt-3 flex justify-end">
+              <button id="toStep2Btn" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow">
+                Continue to Delivery Address &rarr;
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 2: DELIVERY ADDRESS & LIVE SHIPPING -->
+          <div id="coStep2" class="hidden space-y-4">
+            <h3 class="font-display font-bold text-xl text-slate-900">2. Delivery Address &amp; Live Shipping</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name *</label>
+                <input id="addrName" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500" placeholder="Full Name" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Mobile Number *</label>
+                <input id="addrPhone" type="tel" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500" placeholder="+91 98765 43210" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Email for Live Tracking *</label>
+                <input id="addrEmail" type="email" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500" placeholder="you@example.com" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Street Address *</label>
+                <input id="addrStreet" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500" placeholder="House/Flat No., Building, Street" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Apartment / Landmark</label>
+                <input id="addrLandmark" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500" placeholder="Near Central Park" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">City *</label>
+                <input id="addrCity" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500" placeholder="Mumbai" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">State *</label>
+                <input id="addrState" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500" placeholder="Maharashtra" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">PIN / ZIP Code *</label>
+                <input id="addrPin" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500" placeholder="400001" />
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3 pt-1">
+              <span class="text-xs font-semibold text-slate-600">Address Type:</span>
+              <label class="flex items-center gap-1.5 text-xs font-medium cursor-pointer">
+                <input type="radio" name="addrType" value="Home" checked class="accent-emerald-600" /> Home
+              </label>
+              <label class="flex items-center gap-1.5 text-xs font-medium cursor-pointer">
+                <input type="radio" name="addrType" value="Office" class="accent-emerald-600" /> Office
+              </label>
+            </div>
+
+            <!-- Shipping Method -->
+            <div class="pt-2 space-y-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Live Fish Oxygen Packaging</div>
+              <label class="flex items-center justify-between p-3.5 rounded-2xl border border-emerald-500 bg-emerald-50/40 cursor-pointer">
+                <div class="flex items-center gap-3">
+                  <input type="radio" name="shipMethod" value="standard" checked class="accent-emerald-600" />
+                  <div>
+                    <div class="text-sm font-bold text-slate-900">Standard Insulated Thermal Box</div>
+                    <div class="text-xs text-slate-500">2–3 business days &bull; Free on orders over $60</div>
+                  </div>
+                </div>
+                <span id="stdShipPriceLabel" class="font-bold text-sm text-emerald-700">$9.99</span>
+              </label>
+              <label class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 hover:border-slate-300 cursor-pointer">
+                <div class="flex items-center gap-3">
+                  <input type="radio" name="shipMethod" value="express" class="accent-emerald-600" />
+                  <div>
+                    <div class="text-sm font-bold text-slate-900">Express Overnight Oxygen-Sealed Priority</div>
+                    <div class="text-xs text-slate-500">Next-morning arrival with heat/cool pack</div>
+                  </div>
+                </div>
+                <span class="font-bold text-sm text-slate-900">$19.99</span>
+              </label>
+            </div>
+
+            <p id="addrError" class="hidden text-xs font-medium text-rose-600"></p>
+            <div class="pt-3 flex items-center justify-between">
+              <button id="backToStep1Btn" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">&larr; Back</button>
+              <button id="toStep3Btn" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow">
+                Continue to Payment &rarr;
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 3: PAYMENT METHOD -->
+          <div id="coStep3" class="hidden space-y-4">
+            <h3 class="font-display font-bold text-xl text-slate-900">3. Payment Method</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button type="button" data-pay="upi" class="pay-tab-btn py-2.5 px-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 text-xs font-bold">UPI / QR</button>
+              <button type="button" data-pay="card" class="pay-tab-btn py-2.5 px-3 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-50">Card</button>
+              <button type="button" data-pay="netbanking" class="pay-tab-btn py-2.5 px-3 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-50">Net Banking</button>
+              <button type="button" data-pay="cod" class="pay-tab-btn py-2.5 px-3 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-50">Cash on Delivery</button>
+            </div>
+
+            <!-- UPI Panel -->
+            <div id="payPanelUpi" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row items-center gap-5">
+              <div class="w-28 h-28 bg-white p-2 rounded-xl border border-slate-200 shrink-0 flex items-center justify-center">
+                <!-- Crisp Generated SVG Mock QR -->
+                <svg viewBox="0 0 100 100" class="w-full h-full">
+                  <rect width="100" height="100" fill="#fff"/>
+                  <rect x="6" y="6" width="26" height="26" fill="none" stroke="#0f172a" stroke-width="5"/>
+                  <rect x="13" y="13" width="12" height="12" fill="#0f172a"/>
+                  <rect x="68" y="6" width="26" height="26" fill="none" stroke="#0f172a" stroke-width="5"/>
+                  <rect x="75" y="13" width="12" height="12" fill="#0f172a"/>
+                  <rect x="6" y="68" width="26" height="26" fill="none" stroke="#0f172a" stroke-width="5"/>
+                  <rect x="13" y="75" width="12" height="12" fill="#0f172a"/>
+                  <rect x="42" y="10" width="8" height="8" fill="#10b981"/>
+                  <rect x="52" y="20" width="8" height="16" fill="#0f172a"/>
+                  <rect x="40" y="40" width="20" height="20" rx="4" fill="#10b981"/>
+                  <rect x="10" y="44" width="18" height="8" fill="#0f172a"/>
+                  <rect x="68" y="44" width="22" height="8" fill="#0f172a"/>
+                  <rect x="44" y="70" width="10" height="20" fill="#0f172a"/>
+                  <rect x="64" y="68" width="26" height="10" fill="#0f172a"/>
+                  <rect x="76" y="82" width="14" height="12" fill="#10b981"/>
+                </svg>
+              </div>
+              <div class="flex-1 w-full space-y-2">
+                <div class="text-xs font-bold text-slate-800">Scan QR or enter your UPI ID</div>
+                <input id="upiIdInput" type="text" placeholder="yourname@upi" value="aqua.lover@okaxis" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-emerald-500" />
+                <div class="text-[11px] text-slate-500">Supports GPay, PhonePe, Paytm, BHIM UPI</div>
+              </div>
+            </div>
+
+            <!-- Card Panel -->
+            <div id="payPanelCard" class="hidden p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3.5">
+              <div class="p-4 rounded-2xl bg-gradient-to-br from-slate-900 via-teal-950 to-emerald-900 text-white shadow-lg">
+                <div class="flex justify-between items-center text-[10px] tracking-widest uppercase text-emerald-300">
+                  <span>Aqua.store Pay</span><span>VISA / MC</span>
+                </div>
+                <div id="cardPreviewNum" class="font-display text-lg tracking-[0.2em] mt-4">•••• •••• •••• 4242</div>
+                <div class="flex justify-between items-end mt-4 text-xs">
+                  <div><div class="text-[9px] text-slate-400">CARDHOLDER</div><div id="cardPreviewName" class="font-semibold">AQUA MEMBER</div></div>
+                  <div><div class="text-[9px] text-slate-400">EXPIRES</div><div id="cardPreviewExp" class="font-semibold">12/28</div></div>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                <input id="cardNumInput" type="text" maxlength="19" placeholder="Card Number (16 digits)" class="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-emerald-500" />
+                <input id="cardNameInput" type="text" placeholder="Cardholder Name" class="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-emerald-500" />
+                <input id="cardExpInput" type="text" maxlength="5" placeholder="MM/YY" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-emerald-500" />
+                <input id="cardCvvInput" type="password" maxlength="4" placeholder="CVV" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-emerald-500" />
+              </div>
+            </div>
+
+            <!-- Net Banking Panel -->
+            <div id="payPanelNetbanking" class="hidden p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+              <label class="block text-xs font-semibold text-slate-700">Select Your Bank</label>
+              <select id="bankSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-emerald-500">
+                <option>HDFC Bank</option>
+                <option>ICICI Bank</option>
+                <option>State Bank of India (SBI)</option>
+                <option>Axis Bank</option>
+                <option>Kotak Mahindra Bank</option>
+              </select>
+            </div>
+
+            <!-- COD Panel -->
+            <div id="payPanelCod" class="hidden p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+              <strong>Cash / UPI on Delivery:</strong> Pay in cash or scan QR at your doorstep when our live-fish courier delivers your oxygen-sealed thermal box.
+            </div>
+
+            <div class="pt-3 flex items-center justify-between">
+              <button id="backToStep2Btn" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">&larr; Back</button>
+              <button id="placeOrderBtn" class="px-7 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-lg">
+                Place Order &amp; Pay <span id="payBtnAmount">$0.00</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 4: PROCESSING & ORDER CONFIRMATION RECEIPT -->
+          <div id="coStep4" class="hidden">
+            <!-- Processing State -->
+            <div id="coProcessing" class="py-16 text-center space-y-4">
+              <div class="w-14 h-14 mx-auto rounded-full border-4 border-emerald-200 border-t-emerald-600 animate-spin"></div>
+              <h3 class="font-display font-bold text-xl text-slate-900">Securing Live Oxygen Bag &amp; Confirming Order...</h3>
+              <p class="text-xs text-slate-500">Assigning thermal-insulated transport &amp; generating your receipt</p>
+            </div>
+
+            <!-- Confirmed Invoice Receipt -->
+            <div id="invoicePrintArea" class="hidden space-y-5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+                  </div>
+                  <div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-emerald-600">Order Confirmed</div>
+                    <h3 id="confOrderId" class="font-display font-bold text-2xl text-slate-900">#AQ-2026-0000</h3>
+                  </div>
+                </div>
+                <div id="confSavingsBadge" class="hidden px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
+                  You saved $0.00 (10% New Member)
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                <div>
+                  <div class="text-slate-400 font-semibold uppercase">Estimated Delivery</div>
+                  <div id="confDeliveryDate" class="font-bold text-slate-900 mt-0.5">—</div>
+                </div>
+                <div>
+                  <div class="text-slate-400 font-semibold uppercase">Shipping To</div>
+                  <div id="confAddress" class="font-semibold text-slate-800 mt-0.5">—</div>
+                </div>
+                <div>
+                  <div class="text-slate-400 font-semibold uppercase">Payment Method</div>
+                  <div id="confPayment" class="font-bold text-slate-900 mt-0.5">—</div>
+                </div>
+              </div>
+
+              <div id="confItemsList" class="space-y-2 text-sm"></div>
+
+              <div class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <button id="printInvoiceBtn" class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold">
+                  Print / Save Invoice
+                </button>
+                <button id="backToAquariumBtn" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow">
+                  Back to Living Waters Aquarium
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Persistent Live Billing Summary Sidebar -->
+        <aside class="lg:col-span-4 p-6 bg-slate-50/80 space-y-4">
+          <h4 class="font-display font-bold text-base text-slate-900">Order &amp; Billing Summary</h4>
+          <div id="coSidebarMiniItems" class="space-y-2 max-h-48 overflow-y-auto custom-scroll pr-1 text-xs"></div>
+          <div class="pt-3 border-t border-slate-200 space-y-2 text-xs">
+            <div class="flex justify-between text-slate-600">
+              <span>Merchandise Subtotal</span>
+              <span id="billSubtotal" class="font-semibold text-slate-900">$0.00</span>
+            </div>
+            <div id="billDiscountRow" class="hidden flex justify-between text-emerald-700 font-bold">
+              <span>New Registration Discount (-10%)</span>
+              <span id="billDiscount">-$0.00</span>
+            </div>
+            <div class="flex justify-between text-slate-600">
+              <span>Live-Arrival Oxygen Shipping</span>
+              <span id="billShipping" class="font-semibold text-slate-900">$0.00</span>
+            </div>
+            <div class="flex justify-between text-slate-600">
+              <span>Estimated Tax (5%)</span>
+              <span id="billTax" class="font-semibold text-slate-900">$0.00</span>
+            </div>
+            <div class="flex justify-between items-baseline pt-3 border-t border-slate-200">
+              <span class="font-bold text-sm text-slate-900">Final Payable Total</span>
+              <span id="billTotal" class="font-display font-extrabold text-2xl text-emerald-600">$0.00</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 12. MY ORDERS HISTORY MODAL                                           -->
+  <!-- ===================================================================== -->
+  <div id="ordersModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4">
+    <div id="ordersBackdrop" class="absolute inset-0 bg-slate-950/70 backdrop-blur-sm"></div>
+    <div class="relative w-full max-w-2xl max-h-[82vh] bg-white text-slate-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col z-10">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-display font-bold text-xl text-slate-900">My Orders</h3>
+        <button id="closeOrdersBtn" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="ordersListContainer" class="p-6 overflow-y-auto custom-scroll space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: HABITAT ENGINE, 17-SPECIES ANATOMY, AUTH & CHECKOUT       -->
+  <!-- ===================================================================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      /* ===================================================================
+         1. COMPLETE 17-SPECIES CATALOG WITH UNIQUE ANATOMY & CARE NOTES
+         =================================================================== */
+      const SPECIES = [
+        // --- Freshwater Community Fish ---
+        {
+          id: 'guppy', name: 'Guppy', latin: 'Poecilia reticulata', price: 6.50,
+          category: 'community', waterType: 'Freshwater', careLevel: 'Beginner',
+          temperament: 'Peaceful & Lively', badge: 'Colorful & Hardy',
+          description: 'Colorful, hardy, and great for beginners with a huge flowing rainbow-mosaic delta tail.',
+          bodyType: 'slender', tailType: 'fan', speed: 1.55, scale: 0.78,
+          colors: { light: '#7dd3fc', mid: '#38bdf8', dark: '#0369a1', accent1: '#fb7185', accent2: '#facc15', fin: 'rgba(251,113,133,0.85)', fin2: 'rgba(56,189,248,0.45)', glow: '#38bdf8', iris: '#fde047' }
+        },
+        {
+          id: 'neon_tetra', name: 'Neon Tetra', latin: 'Paracheirodon innesi', price: 4.50,
+          category: 'community', waterType: 'Freshwater', careLevel: 'Beginner',
+          temperament: 'Peaceful Schooler', badge: 'Schooling Favorite',
+          description: 'Small schooling fish that look stunning in groups with electric cyan-blue and vivid crimson stripes.',
+          bodyType: 'torpedo', tailType: 'forked', speed: 1.8, scale: 0.68,
+          colors: { light: '#e0f2fe', mid: '#94a3b8', dark: '#334155', accent1: '#00f2ff', accent2: '#ff2a4b', fin: 'rgba(224,242,254,0.45)', fin2: 'rgba(255,255,255,0.1)', glow: '#00f2ff', iris: '#00f2ff' }
+        },
+        {
+          id: 'platy_molly', name: 'Platy & Molly', latin: 'Xiphophorus maculatus', price: 7.00,
+          category: 'community', waterType: 'Freshwater', careLevel: 'Beginner',
+          temperament: 'Peaceful Livebearer', badge: 'Easy Breeder',
+          description: 'Peaceful livebearers that breed easily, featuring a sunset marigold body and obsidian tuxedo tail.',
+          bodyType: 'plump', tailType: 'rounded', speed: 1.35, scale: 0.84,
+          colors: { light: '#fde047', mid: '#f97316', dark: '#c2410c', accent1: '#111827', accent2: '#fb923c', fin: 'rgba(17,24,39,0.88)', fin2: 'rgba(249,115,22,0.35)', glow: '#fb923c', iris: '#fde047' }
+        },
+        {
+          id: 'zebra_danio', name: 'Zebra Danio', latin: 'Danio rerio', price: 5.00,
+          category: 'community', waterType: 'Freshwater', careLevel: 'Beginner',
+          temperament: 'Fast & Active', badge: 'Ultra Hardy',
+          description: 'Fast, active, and very tolerant of beginner mistakes with crisp horizontal deep-indigo stripes.',
+          bodyType: 'torpedo', tailType: 'forked', speed: 2.15, scale: 0.74,
+          colors: { light: '#fef9c3', mid: '#cbd5e1', dark: '#64748b', accent1: '#1e3a8a', accent2: '#f8fafc', fin: 'rgba(226,232,240,0.55)', fin2: 'rgba(148,163,184,0.15)', glow: '#93c5fd', iris: '#fde047' }
+        },
+        {
+          id: 'corydoras', name: 'Corydoras Catfish', latin: 'Corydoras paleatus', price: 9.50,
+          category: 'community', waterType: 'Freshwater', careLevel: 'Beginner',
+          temperament: 'Peaceful Bottom-Cruiser', badge: 'Tank Cleaner',
+          description: 'Cute armored bottom dwellers with tiny whiskers that keep the substrate spotless.',
+          bodyType: 'cory', tailType: 'forked', speed: 1.15, scale: 0.82,
+          colors: { light: '#e2e8f0', mid: '#a8a29e', dark: '#57534e', accent1: '#44403c', accent2: '#d6d3d1', fin: 'rgba(214,211,209,0.65)', fin2: 'rgba(120,113,108,0.2)', glow: '#a7f3d0', iris: '#fbbf24' }
+        },
+
+        // --- Freshwater Centerpiece Fish ---
+        {
+          id: 'betta', name: 'Betta (Siamese Fighting)', latin: 'Betta splendens', price: 18.50,
+          category: 'centerpiece', waterType: 'Freshwater', careLevel: 'Easy',
+          temperament: 'Males live alone', badge: 'Showstopper',
+          description: 'Colorful, iridescent sapphire-blue and ruby-crimson silk veil fins. Males should live alone.',
+          bodyType: 'slender', tailType: 'halfmoon', speed: 1.05, scale: 0.94,
+          colors: { light: '#38bdf8', mid: '#1d4ed8', dark: '#311042', accent1: '#e11d48', accent2: '#fb7185', fin: 'rgba(225,29,72,0.88)', fin2: 'rgba(56,189,248,0.28)', glow: '#f43f5e', iris: '#38bdf8' }
+        },
+        {
+          id: 'angelfish', name: 'Angelfish', latin: 'Pterophyllum scalare', price: 22.00,
+          category: 'centerpiece', waterType: 'Freshwater', careLevel: 'Intermediate',
+          temperament: 'Regal (Semi-Aggressive)', badge: 'Elegant',
+          description: 'Iconic tall diamond silhouette with trailing ribbon fins and bold charcoal bands. Can be aggressive toward tiny fish.',
+          bodyType: 'angel', tailType: 'ribbon', speed: 1.0, scale: 0.96,
+          colors: { light: '#ffffff', mid: '#e2e8f0', dark: '#94a3b8', accent1: '#0f172a', accent2: '#facc15', fin: 'rgba(241,245,249,0.82)', fin2: 'rgba(148,163,184,0.18)', glow: '#e0f2fe', iris: '#ef4444' }
+        },
+        {
+          id: 'gourami', name: 'Pearl & Dwarf Gourami', latin: 'Trichopodus leerii', price: 16.00,
+          category: 'centerpiece', waterType: 'Freshwater', careLevel: 'Easy',
+          temperament: 'Calm & Colorful', badge: 'Mid-Tank Gem',
+          description: 'Calm, colorful, and great for mid-sized tanks with opalescent pearl-lace spots and trailing feelers.',
+          bodyType: 'oval', tailType: 'rounded', speed: 1.15, scale: 0.92,
+          colors: { light: '#99f6e4', mid: '#2dd4bf', dark: '#0f766e', accent1: '#fb7185', accent2: '#fef3c7', fin: 'rgba(251,113,133,0.72)', fin2: 'rgba(45,212,191,0.22)', glow: '#2dd4bf', iris: '#fb7185' }
+        },
+        {
+          id: 'discus', name: 'Discus', latin: 'Symphysodon aequifasciatus', price: 54.00,
+          category: 'centerpiece', waterType: 'Freshwater', careLevel: 'Experienced',
+          temperament: 'Serene & Majestic', badge: 'King of Aquarium',
+          description: 'Striking round disc-shaped silhouette with wavy turquoise striations over terracotta-amber. Best for experienced keepers.',
+          bodyType: 'disc', tailType: 'rounded', speed: 0.92, scale: 1.06,
+          colors: { light: '#fdba74', mid: '#ea580c', dark: '#9a3412', accent1: '#22d3ee', accent2: '#06b6d4', fin: 'rgba(34,211,238,0.75)', fin2: 'rgba(234,88,12,0.25)', glow: '#22d3ee', iris: '#ef4444' }
+        },
+
+        // --- Bottom Dwellers & Cleaners ---
+        {
+          id: 'pleco', name: 'Dwarf Pleco', latin: 'Ancistrus cirrhosus', price: 14.00,
+          category: 'cleaners', waterType: 'Freshwater', careLevel: 'Easy',
+          temperament: 'Peaceful Algae Eater', badge: 'Algae Cleaner',
+          description: 'Armored mottled chocolate-gold algae eater. Dwarf species stays compact and keeps glass and driftwood clean.',
+          bodyType: 'pleco', tailType: 'sail', speed: 0.95, scale: 0.92,
+          colors: { light: '#d6a87c', mid: '#78350f', dark: '#29150a', accent1: '#f59e0b', accent2: '#451a03', fin: 'rgba(120,53,15,0.82)', fin2: 'rgba(245,158,11,0.25)', glow: '#fbbf24', iris: '#f59e0b' }
+        },
+        {
+          id: 'kuhli_loach', name: 'Kuhli Loach', latin: 'Pangio kuhlii', price: 11.00,
+          category: 'cleaners', waterType: 'Freshwater', careLevel: 'Easy',
+          temperament: 'Shy & Social', badge: 'Eel-Like',
+          description: 'Shy, eel-like bottom dweller with warm golden-peach body and espresso saddle bands. Does best in groups.',
+          bodyType: 'eel', tailType: 'eel', speed: 1.4, scale: 0.92,
+          colors: { light: '#fed7aa', mid: '#fb923c', dark: '#c2410c', accent1: '#29150a', accent2: '#fef3c7', fin: 'rgba(251,146,60,0.65)', fin2: 'rgba(255,255,255,0.1)', glow: '#fb923c', iris: '#fbbf24' }
+        },
+        {
+          id: 'otocinclus', name: 'Otocinclus', latin: 'Otocinclus vittatus', price: 8.50,
+          category: 'cleaners', waterType: 'Freshwater', careLevel: 'Intermediate',
+          temperament: 'Gentle & Agile', badge: 'Planted Tank Pro',
+          description: 'Small, adorable olive-silver algae eater with crisp charcoal lateral band that suits planted tanks.',
+          bodyType: 'torpedo', tailType: 'forked', speed: 1.45, scale: 0.7,
+          colors: { light: '#ecfccb', mid: '#a3a380', dark: '#4d5d43', accent1: '#1e293b', accent2: '#f8fafc', fin: 'rgba(236,252,203,0.55)', fin2: 'rgba(163,163,128,0.15)', glow: '#bef264', iris: '#d9f99d' }
+        },
+
+        // --- Saltwater Fish ---
+        {
+          id: 'clownfish', name: 'Clownfish (Ocellaris)', latin: 'Amphiprion ocellaris', price: 24.00,
+          category: 'saltwater', waterType: 'Saltwater', careLevel: 'Beginner',
+          temperament: 'Hardy & Playful', badge: 'Reef Icon',
+          description: 'Hardy and popular for beginners with vibrant tangerine-orange coat and three black-edged snow-white bands.',
+          bodyType: 'plump', tailType: 'rounded', speed: 1.35, scale: 0.86,
+          colors: { light: '#ff9642', mid: '#ff5e14', dark: '#b83200', accent1: '#ffffff', accent2: '#0f172a', fin: 'rgba(255,94,20,0.9)', fin2: 'rgba(15,23,42,0.55)', glow: '#fb923c', iris: '#fb923c' }
+        },
+        {
+          id: 'damselfish', name: 'Blue-Yellow Damselfish', latin: 'Chrysiptera parasema', price: 15.00,
+          category: 'saltwater', waterType: 'Saltwater', careLevel: 'Beginner',
+          temperament: 'Active & Territorial', badge: 'Jewel Reef',
+          description: 'Active and tough electric cobalt-blue reef jewel with a vivid golden-yellow tail fin.',
+          bodyType: 'oval', tailType: 'forked', speed: 1.75, scale: 0.78,
+          colors: { light: '#60a5fa', mid: '#2563eb', dark: '#1e3a8a', accent1: '#fde047', accent2: '#38bdf8', fin: 'rgba(250,204,21,0.92)', fin2: 'rgba(254,240,138,0.35)', glow: '#3b82f6', iris: '#fde047' }
+        },
+        {
+          id: 'royal_gramma', name: 'Royal Gramma', latin: 'Gramma loreto', price: 32.00,
+          category: 'saltwater', waterType: 'Saltwater', careLevel: 'Easy',
+          temperament: 'Peaceful & Vibrant', badge: 'Bi-Color Gem',
+          description: 'Small, peaceful reef beauty featuring a breathtaking royal violet-magenta front fading into sunshine yellow.',
+          bodyType: 'slender', tailType: 'rounded', speed: 1.35, scale: 0.84,
+          colors: { light: '#e879f9', mid: '#9333ea', dark: '#581c87', accent1: '#facc15', accent2: '#fef08a', fin: 'rgba(250,204,21,0.88)', fin2: 'rgba(147,51,234,0.35)', glow: '#e879f9', iris: '#facc15' }
+        },
+        {
+          id: 'yellow_tang', name: 'Yellow Tang', latin: 'Zebrasoma flavescens', price: 68.00,
+          category: 'saltwater', waterType: 'Saltwater', careLevel: 'Intermediate',
+          temperament: 'Active Grazer', badge: 'Large Tank',
+          description: 'Striking bright buttercup-yellow compressed oval body with pointed snout and white tail scalpel mark.',
+          bodyType: 'tang', tailType: 'wedge', speed: 1.5, scale: 0.98,
+          colors: { light: '#fef08a', mid: '#facc15', dark: '#ca8a04', accent1: '#ffffff', accent2: '#fef9c3', fin: 'rgba(250,204,21,0.88)', fin2: 'rgba(254,249,195,0.28)', glow: '#fde047', iris: '#f59e0b' }
+        },
+        {
+          id: 'blue_tang', name: 'Blue Tang', latin: 'Paracanthurus hepatus', price: 74.00,
+          category: 'saltwater', waterType: 'Saltwater', careLevel: 'Intermediate',
+          temperament: 'Lively & Striking', badge: 'Large Tank',
+          description: 'Vivid sapphire-royal blue reef swimmer with iconic black palette sweep and luminous canary-yellow tail.',
+          bodyType: 'tang', tailType: 'wedge', speed: 1.55, scale: 1.0,
+          colors: { light: '#38bdf8', mid: '#0284c7', dark: '#1e3a8a', accent1: '#0f172a', accent2: '#fde047', fin: 'rgba(250,204,21,0.92)', fin2: 'rgba(254,240,138,0.28)', glow: '#38bdf8', iris: '#fde047' }
+        }
+      ];
+
+      /* ===================================================================
+         2. HABITAT & LIGHTING PALETTES
+         =================================================================== */
+      const HABITAT_THEMES = {
+        pond: {
+          day: { c0: '#136b5e', c1: '#0b4a42', c2: '#04221f', ray: 'rgba(180,255,220,0.09)', caustic: 0.16, flora: 'rgba(20,120,84,0.34)' },
+          dusk: { c0: '#3c5a57', c1: '#1d373d', c2: '#09191f', ray: 'rgba(253,186,116,0.11)', caustic: 0.13, flora: 'rgba(40,95,75,0.34)' },
+          moonlight: { c0: '#0b223d', c1: '#061529', c2: '#020914', ray: 'rgba(147,197,253,0.07)', caustic: 0.12, flora: 'rgba(20,184,166,0.18)' }
+        },
+        lake: {
+          day: { c0: '#156f94', c1: '#0b4c6e', c2: '#042338', ray: 'rgba(186,238,255,0.11)', caustic: 0.18, flora: 'rgba(18,118,110,0.28)' },
+          dusk: { c0: '#3e597a', c1: '#1f3252', c2: '#0a1426', ray: 'rgba(251,146,60,0.11)', caustic: 0.14, flora: 'rgba(42,84,102,0.28)' },
+          moonlight: { c0: '#0d254d', c1: '#071633', c2: '#020817', ray: 'rgba(165,180,252,0.08)', caustic: 0.13, flora: 'rgba(56,189,248,0.16)' }
+        },
+        aquarium: {
+          day: { c0: '#0f7485', c1: '#094e5e', c2: '#042630', ray: 'rgba(207,250,254,0.12)', caustic: 0.20, flora: 'rgba(16,163,115,0.36)' },
+          dusk: { c0: '#354f6b', c1: '#1b2e47', c2: '#081321', ray: 'rgba(244,114,182,0.09)', caustic: 0.14, flora: 'rgba(34,112,96,0.34)' },
+          moonlight: { c0: '#10244a', c1: '#081430', c2: '#020714', ray: 'rgba(129,140,248,0.09)', caustic: 0.14, flora: 'rgba(45,212,191,0.22)' }
+        }
+      };
+
+      /* ===================================================================
+         3. APPLICATION STATE & LOCALSTORAGE PERSISTENCE
+         =================================================================== */
+      const STORAGE_USERS = 'aqua_store_users_v1';
+      const STORAGE_SESSION = 'aqua_store_session_v1';
+      const STORAGE_ORDERS = 'aqua_store_orders_v1';
+
+      const state = {
+        habitat: 'pond',
+        lighting: 'day',
+        width: window.innerWidth,
+        height: window.innerHeight,
+        time: 0,
+        tankFish: [],
+        cart: [], // { speciesId, qty }
+        ripples: [],
+        foodPellets: [],
+        bubbles: [],
+        plankton: [],
+        pebbles: [],
+        lotusLeaves: [],
+        dockCategory: 'all',
+        pointer: { x: -999, y: -999, speed: 0, active: false },
+        currentUser: null,
+        checkoutStep: 1,
+        shippingMethod: 'standard',
+        paymentMethod: 'upi',
+        nextFishUid: 1
+      };
+
+      function loadAuthState() {
+        try {
+          const saved = localStorage.getItem(STORAGE_SESSION);
+          if (saved) state.currentUser = JSON.parse(saved);
+        } catch (e) {}
+      }
+
+      function saveUsers(users) {
+        try { localStorage.setItem(STORAGE_USERS, JSON.stringify(users)); } catch (e) {}
+      }
+      function getUsers() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_USERS) || '[]'); } catch (e) { return []; }
+      }
+      function saveSession(user) {
+        state.currentUser = user;
+        try {
+          if (user) localStorage.setItem(STORAGE_SESSION, JSON.stringify(user));
+          else localStorage.removeItem(STORAGE_SESSION);
+        } catch (e) {}
+      }
+      function getOrders() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_ORDERS) || '[]'); } catch (e) { return []; }
+      }
+      function saveOrder(order) {
+        const orders = getOrders();
+        orders.unshift(order);
+        try { localStorage.setItem(STORAGE_ORDERS, JSON.stringify(orders)); } catch (e) {}
+      }
+
+      /* ===================================================================
+         4. PROCEDURAL WEB AUDIO ENGINE
+         =================================================================== */
+      const SoundEngine = {
+        ctx: null, enabled: false, ambGain: null,
+        init() {
+          if (this.ctx) return;
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          this.ctx = new AC();
+          const buf = this.ctx.createBuffer(1, this.ctx.sampleRate * 2, this.ctx.sampleRate);
+          const d = buf.getChannelData(0);
+          let last = 0;
+          for (let i = 0; i < d.length; i++) {
+            const w = Math.random() * 2 - 1;
+            d[i] = (last + 0.02 * w) / 1.02;
+            last = d[i];
+            d[i] *= 1.7;
+          }
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf; src.loop = true;
+          const filt = this.ctx.createBiquadFilter();
+          filt.type = 'lowpass'; filt.frequency.value = 175;
+          this.ambGain = this.ctx.createGain();
+          this.ambGain.gain.value = 0;
+          src.connect(filt); filt.connect(this.ambGain); this.ambGain.connect(this.ctx.destination);
+          src.start();
+        },
+        toggle() {
+          this.init();
+          if (!this.ctx) return false;
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          this.enabled = !this.enabled;
+          if (this.ambGain) this.ambGain.gain.setTargetAtTime(this.enabled ? 0.055 : 0, this.ctx.currentTime, 0.3);
+          return this.enabled;
+        },
+        playDrop() {
+          if (!this.enabled || !this.ctx) return;
+          const t = this.ctx.currentTime, osc = this.ctx.createOscillator(), g = this.ctx.createGain();
+          osc.type = 'sine';
+          const f = 480 + Math.random() * 200;
+          osc.frequency.setValueAtTime(f, t);
+          osc.frequency.exponentialRampToValueAtTime(f * 1.6, t + 0.09);
+          g.gain.setValueAtTime(0.07, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+          osc.connect(g); g.connect(this.ctx.destination);
+          osc.start(t); osc.stop(t + 0.14);
+        },
+        playSplash() {
+          if (!this.enabled || !this.ctx) return;
+          const t = this.ctx.currentTime, osc = this.ctx.createOscillator(), g = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(260, t);
+          osc.frequency.exponentialRampToValueAtTime(90, t + 0.22);
+          g.gain.setValueAtTime(0.09, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+          osc.connect(g); g.connect(this.ctx.destination);
+          osc.start(t); osc.stop(t + 0.25);
+        }
+      };
+
+      /* ===================================================================
+         5. HIGH-CRAFT 16-SEGMENT FISH RENDERER (17 UNIQUE SPECIES + BIOLUME)
+         =================================================================== */
+      function getWidthProfile(bodyType) {
+        switch (bodyType) {
+          case 'eel':
+            return [4.2, 5.2, 5.5, 5.5, 5.4, 5.3, 5.2, 5.0, 4.8, 4.5, 4.1, 3.6, 3.0, 2.4, 1.8, 1.2];
+          case 'disc':
+            return [8, 15, 21, 25, 27, 27.5, 26.5, 24, 20.5, 16, 11.5, 7.5, 4.5, 2.8, 2, 1.4];
+          case 'angel':
+            return [7, 13, 18.5, 22, 23.5, 22.5, 20, 16.5, 13, 9.5, 6.8, 4.6, 3.2, 2.2, 1.6, 1.2];
+          case 'tang':
+            return [5.5, 11, 16.5, 20, 21.5, 21.5, 20, 17.5, 14.5, 11, 8, 5.5, 3.8, 2.6, 1.8, 1.2];
+          case 'plump':
+            return [7.5, 13, 16, 17.5, 17.5, 16.5, 14.5, 12, 9.5, 7.2, 5.2, 3.8, 2.8, 2.0, 1.5, 1.1];
+          case 'pleco':
+            return [10, 14.5, 16, 15.5, 14.2, 12.6, 11, 9.5, 8, 6.6, 5.4, 4.4, 3.4, 2.6, 2.0, 1.4];
+          case 'cory':
+            return [8.5, 13, 14.8, 14.5, 13.4, 11.8, 10, 8.2, 6.6, 5.2, 4.0, 3.1, 2.4, 1.8, 1.4, 1.0];
+          case 'oval':
+            return [7, 12.5, 15.8, 17.2, 17, 15.8, 13.8, 11.5, 9.2, 7.0, 5.2, 3.8, 2.8, 2.0, 1.5, 1.1];
+          case 'torpedo':
+            return [5.2, 8.2, 9.6, 10.0, 9.8, 9.2, 8.4, 7.4, 6.4, 5.3, 4.3, 3.4, 2.6, 2.0, 1.5, 1.0];
+          default: // slender (guppy, betta, royal_gramma)
+            return [6.0, 9.5, 11.2, 11.6, 11.2, 10.2, 9.0, 7.6, 6.2, 5.0, 4.0, 3.1, 2.4, 1.8, 1.4, 1.0];
+        }
+      }
+
+      function drawSpeciesFish(ctx, opts) {
+        const { species, spine, angle, swimPhase, scale, opacity = 1, studioMode = false, biolume = false } = opts;
+        const c = species.colors;
+        const n = spine.length;
+        const head = spine[0];
+        const tailBase = spine[n - 2];
+        const tailTip = spine[n - 1];
+        const tailAngle = Math.atan2(tailTip.y - tailBase.y, tailTip.x - tailBase.x);
+        const widths = getWidthProfile(species.bodyType);
+
+        ctx.save();
+        ctx.globalAlpha = opacity;
+
+        // 0. Bioluminescent Radial Aura in Moonlight Mode
+        if (biolume && !studioMode) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          const mid = spine[4];
+          const auraR = 56 * scale;
+          const aura = ctx.createRadialGradient(mid.x, mid.y, 4 * scale, mid.x, mid.y, auraR);
+          aura.addColorStop(0, c.glow + '66');
+          aura.addColorStop(0.5, c.glow + '22');
+          aura.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = aura;
+          ctx.beginPath();
+          ctx.arc(mid.x, mid.y, auraR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 1. Soft Depth-Offset Underwater Shadow
+        ctx.save();
+        const shX = (studioMode ? 3 : 8) * scale;
+        const shY = (studioMode ? 10 : 22) * scale;
+        ctx.translate(head.x + shX, head.y + shY);
+        ctx.rotate(angle);
+        ctx.fillStyle = studioMode ? 'rgba(15,23,42,0.10)' : 'rgba(1,10,18,0.26)';
+        ctx.beginPath();
+        ctx.ellipse(-22 * scale, 0, 32 * scale, (widths[4] * 0.72) * scale, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 2. Species-Specific Tail Fin
+        ctx.save();
+        ctx.translate(tailBase.x, tailBase.y);
+        ctx.rotate(tailAngle);
+        const wave = Math.sin(swimPhase - 1.8) * 7.5 * scale;
+        const tLen = (species.tailType === 'halfmoon' ? 38 : species.tailType === 'fan' ? 34 : species.tailType === 'eel' ? 14 : 22) * scale;
+        const tWid = (species.tailType === 'halfmoon' ? 30 : species.tailType === 'fan' ? 24 : species.tailType === 'eel' ? 5 : 15) * scale;
+
+        const tGrad = ctx.createRadialGradient(0, 0, 1, tLen * 0.45, wave * 0.3, tLen * 1.25);
+        tGrad.addColorStop(0, c.fin);
+        tGrad.addColorStop(1, c.fin2);
+        ctx.fillStyle = tGrad;
+
+        if (species.tailType === 'halfmoon' || species.tailType === 'fan') {
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.bezierCurveTo(tLen * 0.35, -tWid + wave * 0.5, tLen * 0.92, -tWid * 1.05 + wave, tLen, wave);
+          ctx.bezierCurveTo(tLen * 0.92, tWid * 1.05 + wave, tLen * 0.35, tWid + wave * 0.5, 0, 0);
+          ctx.fill();
+        } else if (species.tailType === 'forked' || species.tailType === 'wedge') {
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(tLen * 0.5, -tWid + wave * 0.5, tLen, -tWid * 0.85 + wave);
+          ctx.lineTo(tLen * 0.58, wave * 0.5);
+          ctx.lineTo(tLen, tWid * 0.85 + wave);
+          ctx.quadraticCurveTo(tLen * 0.5, tWid + wave * 0.5, 0, 0);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.bezierCurveTo(tLen * 0.4, -tWid + wave * 0.4, tLen, -tWid * 0.65 + wave, tLen, wave);
+          ctx.bezierCurveTo(tLen, tWid * 0.65 + wave, tLen * 0.4, tWid + wave * 0.4, 0, 0);
+          ctx.fill();
+        }
+
+        // Veined Fin Rays + Biolume Edge
+        ctx.strokeStyle = biolume && !studioMode ? c.glow : (studioMode ? 'rgba(15,23,42,0.10)' : 'rgba(255,255,255,0.26)');
+        ctx.lineWidth = (biolume ? 1.1 : 0.75) * scale;
+        for (let r = -3; r <= 3; r++) {
+          ctx.beginPath();
+          ctx.moveTo(1 * scale, 0);
+          ctx.quadraticCurveTo(tLen * 0.5, (r / 3) * tWid * 0.72 + wave * 0.4, tLen * 0.9, (r / 3) * tWid * 0.8 + wave);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 3. Pectoral Fins + Special Trailing Ribbon/Feeler Fins
+        const finFlut = Math.sin(swimPhase * 1.25) * 0.25;
+        const neckAng = Math.atan2(spine[2].y - head.y, spine[2].x - head.x);
+        const pLen = (species.bodyType === 'angel' ? 28 : species.bodyType === 'pleco' ? 20 : 14) * scale;
+        const pWid = (species.bodyType === 'pleco' ? 10 : 6.5) * scale;
+
+        for (const side of [-1, 1]) {
+          ctx.save();
+          ctx.translate(spine[3].x, spine[3].y);
+          ctx.rotate(neckAng + side * (1.02 + finFlut));
+          ctx.fillStyle = c.fin;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.bezierCurveTo(pLen * 0.35, -pWid, pLen, -pWid * 0.45, pLen, 0);
+          ctx.bezierCurveTo(pLen * 0.8, pWid * 0.8, pLen * 0.3, pWid * 0.65, 0, 0);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Angelfish iconic long trailing ribbon fins & Gourami thread feelers
+        if (species.id === 'angelfish' || species.id === 'gourami') {
+          ctx.save();
+          ctx.strokeStyle = biolume && !studioMode ? c.glow : c.fin;
+          ctx.lineWidth = (species.id === 'angelfish' ? 2.4 : 1.1) * scale;
+          ctx.lineCap = 'round';
+          for (const side of [-1, 1]) {
+            const base = spine[4];
+            const tipX = spine[12].x + Math.cos(angle + side * 1.3) * (species.id === 'angelfish' ? 28 : 18) * scale;
+            const tipY = spine[12].y + Math.sin(angle + side * 1.3) * (species.id === 'angelfish' ? 28 : 18) * scale;
+            ctx.beginPath();
+            ctx.moveTo(base.x, base.y);
+            ctx.quadraticCurveTo(spine[8].x + side * 12 * scale, spine[8].y + side * 12 * scale, tipX, tipY);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 4. Smooth 16-Segment Organic Body Contour
+        const leftPts = [], rightPts = [];
+        for (let i = 0; i < n; i++) {
+          const p = spine[i];
+          const prev = spine[Math.max(0, i - 1)];
+          const next = spine[Math.min(n - 1, i + 1)];
+          const segAng = Math.atan2(prev.y - next.y, prev.x - next.x);
+          const w = widths[i] * scale;
+          leftPts.push({ x: p.x + Math.cos(segAng + Math.PI / 2) * w, y: p.y + Math.sin(segAng + Math.PI / 2) * w });
+          rightPts.push({ x: p.x + Math.cos(segAng - Math.PI / 2) * w, y: p.y + Math.sin(segAng - Math.PI / 2) * w });
+        }
+
+        const snoutLen = (species.bodyType === 'tang' ? 12 : 9.5) * scale;
+        const snoutX = head.x + Math.cos(angle) * snoutLen;
+        const snoutY = head.y + Math.sin(angle) * snoutLen;
+
+        ctx.beginPath();
+        ctx.moveTo(snoutX, snoutY);
+        for (let i = 0; i < n; i++) {
+          const curr = leftPts[i], next = leftPts[Math.min(n - 1, i + 1)];
+          ctx.quadraticCurveTo(curr.x, curr.y, (curr.x + next.x) * 0.5, (curr.y + next.y) * 0.5);
+        }
+        ctx.lineTo(tailTip.x, tailTip.y);
+        for (let i = n - 1; i >= 0; i--) {
+          const curr = rightPts[i], prev = rightPts[Math.max(0, i - 1)];
+          ctx.quadraticCurveTo(curr.x, curr.y, (curr.x + prev.x) * 0.5, (curr.y + prev.y) * 0.5);
+        }
+        ctx.closePath();
+
+        // 3D Multi-Stop Body Gradient
+        const bGrad = ctx.createRadialGradient(spine[2].x, spine[2].y, 2 * scale, spine[6].x, spine[6].y, 46 * scale);
+        bGrad.addColorStop(0, c.light);
+        bGrad.addColorStop(0.55, c.mid);
+        bGrad.addColorStop(1, c.dark);
+        ctx.fillStyle = bGrad;
+        ctx.fill();
+
+        // 5. Clipped Species-Specific Markings
+        ctx.save();
+        ctx.clip();
+
+        if (species.id === 'neon_tetra') {
+          // Electric cyan upper lateral stripe + vivid crimson lower rear
+          ctx.strokeStyle = c.accent1;
+          ctx.lineWidth = 4.2 * scale;
+          ctx.beginPath();
+          ctx.moveTo(head.x, head.y);
+          for (let i = 1; i < 12; i++) ctx.lineTo(spine[i].x, spine[i].y);
+          ctx.stroke();
+
+          ctx.strokeStyle = c.accent2;
+          ctx.lineWidth = 5.2 * scale;
+          ctx.beginPath();
+          ctx.moveTo(spine[6].x, spine[6].y + 2 * scale);
+          for (let i = 7; i < n; i++) ctx.lineTo(spine[i].x, spine[i].y + 2 * scale);
+          ctx.stroke();
+        } else if (species.id === 'zebra_danio' || species.id === 'otocinclus') {
+          ctx.strokeStyle = c.accent1;
+          ctx.lineWidth = (species.id === 'otocinclus' ? 4.2 : 1.9) * scale;
+          const offsets = species.id === 'otocinclus' ? [0] : [-4, 0, 4];
+          for (const off of offsets) {
+            ctx.beginPath();
+            for (let i = 0; i < n; i++) {
+              const px = spine[i].x + Math.cos(angle + Math.PI / 2) * off * scale;
+              const py = spine[i].y + Math.sin(angle + Math.PI / 2) * off * scale;
+              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+          }
+        } else if (species.id === 'clownfish' || species.id === 'angelfish' || species.id === 'kuhli_loach') {
+          const bandIdxs = species.id === 'kuhli_loach' ? [2, 5, 8, 11, 13] : [2, 6, 10];
+          for (const idx of bandIdxs) {
+            const p = spine[idx], pN = spine[Math.min(n - 1, idx + 1)];
+            const perp = Math.atan2(p.y - pN.y, p.x - pN.x) + Math.PI / 2;
+            if (species.id === 'clownfish') {
+              ctx.strokeStyle = c.accent2;
+              ctx.lineWidth = 8.4 * scale;
+              ctx.beginPath();
+              ctx.moveTo(p.x - Math.cos(perp) * 28 * scale, p.y - Math.sin(perp) * 28 * scale);
+              ctx.lineTo(p.x + Math.cos(perp) * 28 * scale, p.y + Math.sin(perp) * 28 * scale);
+              ctx.stroke();
+            }
+            ctx.strokeStyle = c.accent1;
+            ctx.lineWidth = (species.id === 'kuhli_loach' ? 4.8 : 5.8) * scale;
+            ctx.beginPath();
+            ctx.moveTo(p.x - Math.cos(perp) * 28 * scale, p.y - Math.sin(perp) * 28 * scale);
+            ctx.lineTo(p.x + Math.cos(perp) * 28 * scale, p.y + Math.sin(perp) * 28 * scale);
+            ctx.stroke();
+          }
+        } else if (species.id === 'royal_gramma') {
+          const rg = ctx.createLinearGradient(head.x, head.y, tailTip.x, tailTip.y);
+          rg.addColorStop(0, '#9333ea');
+          rg.addColorStop(0.46, '#c026d3');
+          rg.addColorStop(0.58, '#facc15');
+          rg.addColorStop(1, '#fef08a');
+          ctx.fillStyle = rg;
+          ctx.fillRect(head.x - 100 * scale, head.y - 100 * scale, 200 * scale, 200 * scale);
+        } else if (species.id === 'discus') {
+          ctx.strokeStyle = c.accent1;
+          ctx.lineWidth = 2.0 * scale;
+          for (let k = -3; k <= 3; k++) {
+            ctx.beginPath();
+            for (let i = 1; i < n - 2; i++) {
+              const px = spine[i].x + Math.cos(angle + Math.PI / 2) * (k * 5.2 + Math.sin(i * 0.9) * 2) * scale;
+              const py = spine[i].y + Math.sin(angle + Math.PI / 2) * (k * 5.2 + Math.sin(i * 0.9) * 2) * scale;
+              if (i === 1) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+          }
+        } else if (species.id === 'blue_tang') {
+          ctx.fillStyle = c.accent1;
+          ctx.beginPath();
+          ctx.ellipse(spine[5].x, spine[5].y, 17 * scale, 8.5 * scale, angle, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (species.id === 'gourami' || species.id === 'corydoras' || species.id === 'pleco') {
+          ctx.fillStyle = c.accent2;
+          for (let i = 2; i < n - 3; i += 2) {
+            ctx.beginPath();
+            ctx.arc(spine[i].x + (i % 4 - 1.5) * 2.5 * scale, spine[i].y + (i % 3 - 1) * 3 * scale, 2.2 * scale, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (species.id === 'platy_molly') {
+          ctx.fillStyle = c.accent1;
+          ctx.beginPath();
+          ctx.arc(spine[11].x, spine[11].y, 12 * scale, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (species.id === 'yellow_tang') {
+          // White tail-base scalpel mark
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.2 * scale;
+          ctx.beginPath();
+          ctx.moveTo(spine[12].x, spine[12].y);
+          ctx.lineTo(spine[14].x, spine[14].y);
+          ctx.stroke();
+        }
+
+        // Specular Wet Highlight along Dorsal Spine
+        ctx.strokeStyle = biolume && !studioMode ? c.glow : 'rgba(255,255,255,0.42)';
+        ctx.lineWidth = 2.2 * scale;
+        ctx.beginPath();
+        ctx.moveTo(spine[1].x, spine[1].y);
+        for (let i = 2; i < 9; i++) ctx.lineTo(spine[i].x, spine[i].y);
+        ctx.stroke();
+        ctx.restore();
+
+        // 6. Head Details: Corydoras Barbels + Glossy Expressive Eyes
+        ctx.save();
+        ctx.translate(head.x, head.y);
+        ctx.rotate(angle);
+
+        if (species.id === 'corydoras' || species.id === 'kuhli_loach') {
+          ctx.strokeStyle = 'rgba(255,230,210,0.85)';
+          ctx.lineWidth = 1.0 * scale;
+          for (const side of [-1, 1]) {
+            ctx.beginPath();
+            ctx.moveTo(7 * scale, side * 3 * scale);
+            ctx.quadraticCurveTo(11 * scale, side * 6 * scale, 10 * scale, side * 8.5 * scale);
+            ctx.stroke();
+          }
+        }
+
+        const eyeY = Math.max(4.2, widths[1] * 0.56) * scale;
+        for (const side of [-1, 1]) {
+          const ex = 2.8 * scale, ey = side * eyeY;
+          ctx.fillStyle = biolume && !studioMode ? '#ffffff' : c.iris;
+          ctx.beginPath();
+          ctx.arc(ex, ey, 3.1 * scale, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#090d16';
+          ctx.beginPath();
+          ctx.arc(ex + 0.4 * scale, ey, 2.0 * scale, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(ex + 1.0 * scale, ey - side * 0.8 * scale, 0.9 * scale, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      /* ===================================================================
+         6. LIVE FISH ENTITY (SMOOTH CARD-TO-TANK ENTRY + SWIMMING PHYSICS)
+         =================================================================== */
+      class LiveFish {
+        constructor(speciesId, uid, launchOrigin = null) {
+          this.uid = uid;
+          this.species = SPECIES.find(s => s.id === speciesId) || SPECIES[0];
+          this.numSegments = 16;
+          this.targetScale = this.species.scale * (0.92 + Math.random() * 0.16);
+          this.baseSpeed = this.species.speed;
+          this.speed = this.baseSpeed;
+          this.swimPhase = Math.random() * Math.PI * 2;
+          this.wanderTimer = 1 + Math.random() * 2;
+
+          if (launchOrigin) {
+            // Smooth Launch Entry directly from the respective Fish Card!
+            this.entering = true;
+            this.entryProgress = 0;
+            this.startX = launchOrigin.x;
+            this.startY = launchOrigin.y;
+            this.destX = Math.max(120, Math.min(state.width - 120, launchOrigin.x + (Math.random() - 0.5) * 260));
+            this.destY = Math.max(110, Math.min(state.height - 230, state.height * (0.28 + Math.random() * 0.34)));
+            this.ctrlX = (this.startX + this.destX) * 0.5 + (Math.random() - 0.5) * 140;
+            this.ctrlY = Math.min(this.startY, this.destY) - 80;
+            this.x = this.startX;
+            this.y = this.startY;
+            this.angle = Math.atan2(this.destY - this.startY, this.destX - this.startX);
+            this.targetAngle = this.angle;
+            this.scale = this.targetScale * 0.55;
+            this.opacity = 1;
+            this.splashedIn = false;
+          } else {
+            this.entering = false;
+            this.x = state.width * (0.18 + Math.random() * 0.64);
+            this.y = 110 + Math.random() * Math.max(120, state.height - 320);
+            this.angle = Math.random() * Math.PI * 2;
+            this.targetAngle = this.angle;
+            this.scale = this.targetScale;
+            this.opacity = 0;
+          }
+
+          this.segDist = (this.species.bodyType === 'eel' ? 5.2 : 4.2) * this.scale;
+          this.spine = [];
+          for (let i = 0; i < this.numSegments; i++) {
+            this.spine.push({
+              x: this.x - Math.cos(this.angle) * i * this.segDist,
+              y: this.y - Math.sin(this.angle) * i * this.segDist
+            });
+          }
+        }
+
+        update(dt) {
+          if (this.entering) {
+            this.entryProgress = Math.min(1, this.entryProgress + dt * 1.15);
+            // Smooth cubic ease-out
+            const t = 1 - Math.pow(1 - this.entryProgress, 3);
+            const inv = 1 - t;
+            const nx = inv * inv * this.startX + 2 * inv * t * this.ctrlX + t * t * this.destX;
+            const ny = inv * inv * this.startY + 2 * inv * t * this.ctrlY + t * t * this.destY;
+
+            this.angle = Math.atan2(ny - this.y, nx - this.x);
+            this.targetAngle = this.angle;
+            this.x = nx;
+            this.y = ny;
+            this.scale = this.targetScale * (0.55 + 0.45 * t);
+            this.segDist = (this.species.bodyType === 'eel' ? 5.2 : 4.2) * this.scale;
+            this.swimPhase += 0.22;
+
+            // Emit sparkling bubble trail during entry
+            if (Math.random() < 0.45) {
+              state.bubbles.push({
+                x: this.x + (Math.random() - 0.5) * 12,
+                y: this.y + (Math.random() - 0.5) * 12,
+                r: 1.8 + Math.random() * 2.5,
+                vy: 0.7 + Math.random() * 0.6,
+                wobble: Math.random() * 6,
+                wobbleSpeed: 0.04,
+                alpha: 0.65
+              });
+            }
+
+            // Concentric splash ripple when plunging into water layer
+            if (!this.splashedIn && this.entryProgress > 0.65) {
+              this.splashedIn = true;
+              spawnRipple(this.x, this.y, 130, 1.15);
+              SoundEngine.playSplash();
+            }
+
+            if (this.entryProgress >= 1) {
+              this.entering = false;
+              this.speed = this.baseSpeed * 1.25;
+            }
+          } else {
+            if (this.opacity < 1) this.opacity = Math.min(1, this.opacity + 0.03);
+
+            // Check nearest food pellet
+            let nearestFood = null, minDist = 340;
+            for (const p of state.foodPellets) {
+              if (p.eaten) continue;
+              const d = Math.hypot(p.x - this.x, p.y - this.y);
+              if (d < minDist) { minDist = d; nearestFood = p; }
+            }
+
+            if (nearestFood) {
+              this.targetAngle = Math.atan2(nearestFood.y - this.y, nearestFood.x - this.x);
+              this.speed += (this.baseSpeed * 2.1 - this.speed) * 0.09;
+              if (minDist < 18) {
+                nearestFood.eaten = true;
+                spawnRipple(nearestFood.x, nearestFood.y, 52, 0.6);
+                SoundEngine.playDrop();
+              }
+            } else {
+              this.speed += (this.baseSpeed - this.speed) * 0.04;
+              this.wanderTimer -= dt;
+              if (this.wanderTimer <= 0) {
+                this.targetAngle += (Math.random() - 0.5) * 1.15;
+                this.wanderTimer = 1.4 + Math.random() * 2.6;
+              }
+              // Soft boundary steering
+              const padX = 85, padTop = 85, padBottom = 175;
+              if (this.x < padX) this.targetAngle = Math.atan2(Math.sin(this.targetAngle), Math.abs(Math.cos(this.targetAngle)) + 0.5);
+              if (this.x > state.width - padX) this.targetAngle = Math.atan2(Math.sin(this.targetAngle), -Math.abs(Math.cos(this.targetAngle)) - 0.5);
+              if (this.y < padTop) this.targetAngle = Math.atan2(Math.abs(Math.sin(this.targetAngle)) + 0.5, Math.cos(this.targetAngle));
+              if (this.y > state.height - padBottom) this.targetAngle = Math.atan2(-Math.abs(Math.sin(this.targetAngle)) - 0.5, Math.cos(this.targetAngle));
+            }
+
+            let diff = this.targetAngle - this.angle;
+            while (diff > Math.PI) diff -= Math.PI * 2;
+            while (diff < -Math.PI) diff += Math.PI * 2;
+            this.angle += diff * 0.055;
+
+            this.swimPhase += (this.species.bodyType === 'eel' ? 0.16 : 0.105) * (this.speed / this.baseSpeed);
+            const wiggle = Math.sin(this.swimPhase) * (this.species.bodyType === 'eel' ? 0.14 : 0.055);
+            this.x += Math.cos(this.angle + wiggle) * this.speed;
+            this.y += Math.sin(this.angle + wiggle) * this.speed;
+          }
+
+          // Update 16-segment spline kinematics
+          this.spine[0].x = this.x;
+          this.spine[0].y = this.y;
+          for (let i = 1; i < this.numSegments; i++) {
+            const prev = this.spine[i - 1], curr = this.spine[i];
+            const ang = Math.atan2(curr.y - prev.y, curr.x - prev.x);
+            curr.x = prev.x + Math.cos(ang) * this.segDist;
+            curr.y = prev.y + Math.sin(ang) * this.segDist;
+          }
+        }
+
+        draw(ctx) {
+          drawSpeciesFish(ctx, {
+            species: this.species,
+            spine: this.spine,
+            angle: this.angle,
+            swimPhase: this.swimPhase,
+            scale: this.scale,
+            opacity: this.opacity,
+            studioMode: false,
+            biolume: state.lighting === 'moonlight'
+          });
+        }
+      }
+
+      /* ===================================================================
+         7. CANVAS ENVIRONMENT: 3 HABITATS + FULL-PAGE LOTUS + MOON REFLECTION
+         =================================================================== */
+      const canvas = document.getElementById('aquariumCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const causticCanvas = document.createElement('canvas');
+      causticCanvas.width = 140; causticCanvas.height = 140;
+      const cCtx = causticCanvas.getContext('2d');
+      const cImg = cCtx.createImageData(140, 140);
+
+      function updateCaustics(t) {
+        const w = 140, d = cImg.data, s1 = t * 0.85, s2 = t * 0.6;
+        for (let y = 0; y < w; y += 2) {
+          const ny = y * 0.09;
+          for (let x = 0; x < w; x += 2) {
+            const nx = x * 0.09;
+            const v = Math.sin(nx + s1 + Math.cos(ny - s2)) + Math.sin(ny - s1 * 0.8 + Math.sin(nx + s2));
+            const val = Math.pow(Math.max(0, 1 - Math.abs(v) * 0.72), 2.5) * 255;
+            for (let dy = 0; dy < 2; dy++) {
+              for (let dx = 0; dx < 2; dx++) {
+                const idx = ((y + dy) * w + (x + dx)) * 4;
+                d[idx] = val * 0.55; d[idx + 1] = val * 0.92; d[idx + 2] = val; d[idx + 3] = val * 0.7;
+              }
+            }
+          }
+        }
+        cCtx.putImageData(cImg, 0, 0);
+      }
+
+      function initEnvironment() {
+        const w = state.width, h = state.height;
+
+        // Smooth river pebbles / substrate
+        state.pebbles = [];
+        for (let i = 0; i < 30; i++) {
+          state.pebbles.push({
+            x: Math.random() * w, y: Math.random() * h,
+            rx: 18 + Math.random() * 44, ry: 12 + Math.random() * 26,
+            rot: Math.random() * Math.PI, alpha: 0.06 + Math.random() * 0.08
+          });
+        }
+
+        // Bioluminescent plankton & ambient motes
+        state.plankton = [];
+        for (let i = 0; i < 38; i++) {
+          state.plankton.push({
+            x: Math.random() * w, y: Math.random() * h,
+            r: 1.2 + Math.random() * 3.2,
+            vx: (Math.random() - 0.5) * 0.28, vy: -0.1 - Math.random() * 0.25,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+
+        // Rising glossy air bubbles
+        state.bubbles = [];
+        for (let i = 0; i < 32; i++) {
+          state.bubbles.push({
+            x: Math.random() * w, y: Math.random() * h,
+            r: 1.5 + Math.random() * 4.2, vy: 0.4 + Math.random() * 0.85,
+            wobble: Math.random() * Math.PI * 2, wobbleSpeed: 0.02 + Math.random() * 0.025,
+            alpha: 0.22 + Math.random() * 0.3
+          });
+        }
+
+        // Lotus Leaves & Blooming Lotus Flowers spread ALL OVER the viewport
+        // Arranged organically across the page while leaving graceful central swimming clearings
+        const spots = [
+          { fx: 0.09, fy: 0.18, r: 46, flower: 'pink' },
+          { fx: 0.22, fy: 0.14, r: 32, flower: null },
+          { fx: 0.37, fy: 0.21, r: 28, flower: 'ivory' },
+          { fx: 0.64, fy: 0.16, r: 42, flower: 'pink' },
+          { fx: 0.82, fy: 0.20, r: 50, flower: null },
+          { fx: 0.92, fy: 0.34, r: 36, flower: 'ivory' },
+          { fx: 0.08, fy: 0.48, r: 52, flower: 'pink' },
+          { fx: 0.20, fy: 0.62, r: 34, flower: null },
+          { fx: 0.34, fy: 0.72, r: 40, flower: 'ivory' },
+          { fx: 0.66, fy: 0.69, r: 44, flower: 'pink' },
+          { fx: 0.84, fy: 0.58, r: 48, flower: null },
+          { fx: 0.91, fy: 0.72, r: 35, flower: 'pink' },
+          { fx: 0.14, fy: 0.75, r: 30, flower: null },
+          { fx: 0.51, fy: 0.13, r: 24, flower: null }
+        ];
+
+        state.lotusLeaves = spots.map((s, idx) => ({
+          bx: s.fx * w, by: s.fy * (h - 120),
+          x: s.fx * w, y: s.fy * (h - 120),
+          vx: 0, vy: 0,
+          r: s.r * (w < 640 ? 0.68 : 1),
+          notch: (idx * 1.37) % (Math.PI * 2),
+          phase: idx * 0.85,
+          flower: s.flower
+        }));
+      }
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        state.width = window.innerWidth;
+        state.height = window.innerHeight;
+        canvas.width = Math.floor(state.width * dpr);
+        canvas.height = Math.floor(state.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        initEnvironment();
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      function spawnRipple(x, y, maxRadius = 110, strength = 1) {
+        state.ripples.push({ x, y, radius: 4, maxRadius, alpha: 0.58 * strength, speed: 2.1 + Math.random() * 0.6 });
+        for (const leaf of state.lotusLeaves) {
+          const dx = leaf.x - x, dy = leaf.y - y, d = Math.hypot(dx, dy);
+          if (d < 220 && d > 1) {
+            const f = (1 - d / 220) * 1.5 * strength;
+            leaf.vx += (dx / d) * f;
+            leaf.vy += (dy / d) * f;
+          }
+        }
+      }
+
+      function dropFood(x, y, count = 5) {
+        for (let i = 0; i < count; i++) {
+          state.foodPellets.push({
+            x: x + (Math.random() - 0.5) * 44,
+            y: y + (Math.random() - 0.5) * 24,
+            vx: (Math.random() - 0.5) * 0.3,
+            vy: 0.35 + Math.random() * 0.25,
+            radius: 3.3 + Math.random() * 1.2,
+            eaten: false,
+            glow: Math.random() * 6
+          });
+        }
+        spawnRipple(x, y, 85, 0.9);
+        SoundEngine.playDrop();
+      }
+
+      function drawMoonReflection(t) {
+        if (state.lighting !== 'moonlight') return;
+        const mx = state.width * 0.72;
+        const my = state.height * 0.24;
+
+        ctx.save();
+        // Soft luminous moon halo in water
+        const halo = ctx.createRadialGradient(mx, my, 8, mx, my, 150);
+        halo.addColorStop(0, 'rgba(224, 242, 254, 0.28)');
+        halo.addColorStop(0.4, 'rgba(147, 197, 253, 0.12)');
+        halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(mx, my, 150, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Subtle rippling silver moon disc
+        ctx.fillStyle = 'rgba(240, 249, 255, 0.26)';
+        ctx.beginPath();
+        ctx.arc(mx + Math.sin(t * 0.9) * 2, my + Math.cos(t * 0.7) * 1.5, 34, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Shimmering horizontally-segmented water-wave reflections beneath moon
+        for (let i = 0; i < 14; i++) {
+          const ry = my + 40 + i * 11;
+          const rw = Math.max(10, (54 - i * 3.1) + Math.sin(t * 2.2 + i * 0.8) * 10);
+          const rx = mx + Math.sin(t * 1.7 + i * 0.65) * (6 + i * 0.9);
+          const alpha = Math.max(0.03, 0.24 - i * 0.015);
+          ctx.fillStyle = `rgba(224, 242, 254, ${alpha})`;
+          ctx.beginPath();
+          ctx.roundRect(rx - rw * 0.5, ry, rw, 3.2, 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawEnvironment(t) {
+        const w = state.width, h = state.height;
+        const pal = HABITAT_THEMES[state.habitat][state.lighting];
+
+        // 1. Water Depth Gradient
+        const grad = ctx.createRadialGradient(w * 0.5, h * 0.34, 30, w * 0.5, h * 0.5, Math.max(w, h) * 0.85);
+        grad.addColorStop(0, pal.c0);
+        grad.addColorStop(0.54, pal.c1);
+        grad.addColorStop(1, pal.c2);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // 2. Habitat-Specific Submerged Scenery
+        if (state.habitat === 'pond') {
+          for (const p of state.pebbles) {
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = `rgba(2, 16, 14, ${p.alpha})`;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, p.rx, p.ry, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        } else if (state.habitat === 'lake') {
+          // Submerged driftwood silhouette
+          ctx.save();
+          ctx.strokeStyle = 'rgba(2, 16, 28, 0.22)';
+          ctx.lineWidth = 26;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(w * 0.06, h * 0.78);
+          ctx.quadraticCurveTo(w * 0.24, h * 0.66, w * 0.38, h * 0.72);
+          ctx.stroke();
+          ctx.restore();
+        } else if (state.habitat === 'aquarium') {
+          // Sculpted dragon-stone hardscape silhouettes + rimless glass edge refractions
+          ctx.save();
+          ctx.fillStyle = 'rgba(2, 14, 22, 0.26)';
+          ctx.beginPath();
+          ctx.moveTo(w * 0.04, h - 110);
+          ctx.lineTo(w * 0.14, h - 250);
+          ctx.lineTo(w * 0.24, h - 110);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(w * 0.76, h - 110);
+          ctx.lineTo(w * 0.88, h - 270);
+          ctx.lineTo(w * 0.97, h - 110);
+          ctx.closePath();
+          ctx.fill();
+
+          // Subtle rimless glass edge highlights
+          ctx.strokeStyle = 'rgba(186, 245, 255, 0.16)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(10, 10, w - 20, h - 140);
+          ctx.restore();
+        }
+
+        // 3. Procedural Water Caustics
+        updateCaustics(t);
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.globalAlpha = pal.caustic;
+        ctx.drawImage(causticCanvas, 0, 0, w, h);
+        ctx.restore();
+
+        // 4. Subtle Rippling Moon Reflection (Moonlight Biolume Mode)
+        drawMoonReflection(t);
+
+        // 5. Volumetric Sunbeams
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        for (let i = 0; i < 4; i++) {
+          const rx = w * (0.14 + i * 0.23) + Math.sin(t * 0.3 + i * 1.4) * 45;
+          const rw = 85 + (i % 2) * 45;
+          const rGrad = ctx.createLinearGradient(rx, 0, rx + 120, h * 0.82);
+          rGrad.addColorStop(0, pal.ray);
+          rGrad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = rGrad;
+          ctx.beginPath();
+          ctx.moveTo(rx - rw * 0.4, 0);
+          ctx.lineTo(rx + rw * 0.4, 0);
+          ctx.lineTo(rx + rw * 1.4 + 90, h * 0.84);
+          ctx.lineTo(rx - rw * 0.2 + 40, h * 0.84);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // 6. Swaying Underwater Flora / Reeds
+        ctx.save();
+        ctx.strokeStyle = pal.flora;
+        ctx.lineCap = 'round';
+        const baseY = h - 110;
+        const stems = [
+          { x: 24, len: 180, wid: 11, ph: 0 }, { x: 52, len: 140, wid: 9, ph: 1.2 },
+          { x: w - 28, len: 190, wid: 11, ph: 0.7 }, { x: w - 58, len: 145, wid: 9, ph: 2.1 }
+        ];
+        for (const s of stems) {
+          ctx.lineWidth = s.wid;
+          const sw = Math.sin(t * 1.1 + s.ph) * 20;
+          ctx.beginPath();
+          ctx.moveTo(s.x, baseY);
+          ctx.bezierCurveTo(s.x + sw, baseY - s.len * 0.4, s.x - sw * 0.4, baseY - s.len * 0.75, s.x + sw * 1.3, baseY - s.len);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 7. Bioluminescent Plankton Motes
+        const isMoon = state.lighting === 'moonlight';
+        for (const m of state.plankton) {
+          m.x += m.vx; m.y += m.vy;
+          if (m.y < -10) { m.y = h - 110; m.x = Math.random() * w; }
+          const pulse = 0.4 + 0.6 * Math.sin(t * 2.4 + m.phase);
+          ctx.save();
+          if (isMoon) {
+            ctx.fillStyle = `rgba(56, 239, 255, ${0.48 * pulse})`;
+            ctx.shadowColor = '#22d3ee';
+            ctx.shadowBlur = 10;
+          } else {
+            ctx.fillStyle = `rgba(220, 250, 255, ${0.14 * pulse})`;
+          }
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function drawLotusFlower(x, y, size, style, isMoon, t) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(Math.sin(t * 0.4 + x) * 0.05);
+
+        const outerColor = style === 'pink' ? '#f472b6' : '#f1f5f9';
+        const innerColor = style === 'pink' ? '#fbcfe8' : '#ffffff';
+
+        // Outer ring of 8 petals
+        for (let i = 0; i < 8; i++) {
+          ctx.save();
+          ctx.rotate((i / 8) * Math.PI * 2);
+          const g = ctx.createLinearGradient(0, 0, size, 0);
+          g.addColorStop(0, outerColor);
+          g.addColorStop(1, innerColor);
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.ellipse(size * 0.52, 0, size * 0.56, size * 0.25, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Inner ring of 6 petals
+        for (let i = 0; i < 6; i++) {
+          ctx.save();
+          ctx.rotate((i / 6) * Math.PI * 2 + 0.3);
+          ctx.fillStyle = innerColor;
+          ctx.beginPath();
+          ctx.ellipse(size * 0.34, 0, size * 0.38, size * 0.19, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Glowing Golden Stamen Center
+        ctx.save();
+        if (isMoon) {
+          ctx.shadowColor = '#fde047';
+          ctx.shadowBlur = 16;
+        }
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(0, 0, size * 0.22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.arc(0, 0, size * 0.11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function drawLotusEcosystem(t) {
+        const isMoon = state.lighting === 'moonlight';
+        const scaleMod = state.habitat === 'aquarium' ? 0.72 : 1.0;
+
+        for (const leaf of state.lotusLeaves) {
+          const tx = leaf.bx + Math.sin(t * 0.52 + leaf.phase) * 7;
+          const ty = leaf.by + Math.cos(t * 0.45 + leaf.phase) * 6;
+          leaf.vx = (leaf.vx + (tx - leaf.x) * 0.014) * 0.92;
+          leaf.vy = (leaf.vy + (ty - leaf.y) * 0.014) * 0.92;
+          leaf.x += leaf.vx;
+          leaf.y += leaf.vy;
+
+          const r = leaf.r * scaleMod;
+          const rot = leaf.notch + Math.sin(t * 0.35 + leaf.phase) * 0.08;
+
+          ctx.save();
+          // Soft depth-offset underwater shadow
+          ctx.fillStyle = 'rgba(2, 12, 20, 0.34)';
+          ctx.beginPath();
+          ctx.arc(leaf.x + 8, leaf.y + 14, r * 0.96, rot + 0.24, rot + Math.PI * 2 - 0.24);
+          ctx.lineTo(leaf.x + 8, leaf.y + 14);
+          ctx.closePath();
+          ctx.fill();
+
+          // 3D-shaded Lotus Leaf
+          const lg = ctx.createRadialGradient(leaf.x - r * 0.25, leaf.y - r * 0.25, 2, leaf.x, leaf.y, r);
+          if (isMoon) {
+            lg.addColorStop(0, 'rgba(30, 130, 115, 0.85)');
+            lg.addColorStop(1, 'rgba(10, 62, 68, 0.78)');
+          } else {
+            lg.addColorStop(0, 'rgba(52, 211, 153, 0.88)');
+            lg.addColorStop(0.65, 'rgba(16, 185, 129, 0.80)');
+            lg.addColorStop(1, 'rgba(6, 95, 70, 0.78)');
+          }
+          ctx.fillStyle = lg;
+          ctx.beginPath();
+          ctx.arc(leaf.x, leaf.y, r, rot + 0.22, rot + Math.PI * 2 - 0.22);
+          ctx.lineTo(leaf.x, leaf.y);
+          ctx.closePath();
+          ctx.fill();
+
+          // Radial Veining
+          ctx.strokeStyle = 'rgba(209, 250, 229, 0.28)';
+          ctx.lineWidth = 1;
+          for (let v = 0; v < 8; v++) {
+            const va = rot + 0.55 + (v / 8) * (Math.PI * 2 - 1.0);
+            ctx.beginPath();
+            ctx.moveTo(leaf.x, leaf.y);
+            ctx.lineTo(leaf.x + Math.cos(va) * r * 0.86, leaf.y + Math.sin(va) * r * 0.86);
+            ctx.stroke();
+          }
+
+          // Rolling Water Dewdrop Bead
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+          ctx.beginPath();
+          ctx.arc(leaf.x - r * 0.26, leaf.y - r * 0.22, 2.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // Blooming Lotus Flower resting atop leaf
+          if (leaf.flower) {
+            drawLotusFlower(leaf.x + r * 0.14, leaf.y - r * 0.1, r * 0.44, leaf.flower, isMoon, t);
+          }
+        }
+      }
+
+      /* ===================================================================
+         8. MAIN 60FPS ANIMATION LOOP + LIVE STUDIO PREVIEW CANVASES
+         =================================================================== */
+      const studioPreviews = [];
+
+      function registerStudioPreview(cv, species, w, h, scale) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cv.width = w * dpr; cv.height = h * dpr;
+        cv.style.width = `${w}px`; cv.style.height = `${h}px`;
+        const sctx = cv.getContext('2d');
+        sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        studioPreviews.push({ cv, sctx, species, w, h, scale, phase: Math.random() * 6 });
+      }
+
+      function animateStudioPreviews(dt) {
+        for (let i = studioPreviews.length - 1; i >= 0; i--) {
+          const item = studioPreviews[i];
+          if (!item.cv.isConnected) {
+            studioPreviews.splice(i, 1);
+            continue;
+          }
+          item.phase += dt * 3.3;
+          const { sctx, w, h, species, scale, phase } = item;
+          sctx.clearRect(0, 0, w, h);
+
+          const spine = [];
+          const segDist = (species.bodyType === 'eel' ? 4.4 : 3.8) * scale;
+          const hx = w * 0.68, hy = h * 0.48;
+          for (let s = 0; s < 16; s++) {
+            const wave = Math.sin(phase - s * 0.4) * (s * (species.bodyType === 'eel' ? 0.75 : 0.42)) * scale;
+            spine.push({ x: hx - s * segDist, y: hy + wave });
+          }
+
+          drawSpeciesFish(sctx, {
+            species, spine, angle: Math.sin(phase) * 0.04, swimPhase: phase,
+            scale, opacity: 1, studioMode: true, biolume: false
+          });
+        }
+      }
+
+      let lastTs = performance.now();
+      function animate(now) {
+        const dt = Math.min((now - lastTs) / 1000, 0.05);
+        lastTs = now;
+        state.time += dt;
+
+        // 1. Habitat Environment, Caustics, Moon Reflection
+        drawEnvironment(state.time);
+
+        // 2. Food Pellets
+        for (let i = state.foodPellets.length - 1; i >= 0; i--) {
+          const p = state.foodPellets[i];
+          if (p.eaten || p.y > state.height - 120) { state.foodPellets.splice(i, 1); continue; }
+          p.y += p.vy; p.x += p.vx + Math.sin(state.time * 3 + p.glow) * 0.2;
+          ctx.save();
+          ctx.fillStyle = '#fde047';
+          ctx.shadowColor = '#facc15';
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 3. Live 16-Segment Articulated Fish
+        for (const fish of state.tankFish) {
+          fish.update(dt);
+          fish.draw(ctx);
+        }
+
+        // 4. Full-Page Lotus Leaves & Blooming Lotus Flowers
+        drawLotusEcosystem(state.time);
+
+        // 5. Rising Air Bubbles
+        for (const b of state.bubbles) {
+          b.y -= b.vy; b.wobble += b.wobbleSpeed;
+          const bx = b.x + Math.sin(b.wobble) * 9;
+          if (b.y < -15) { b.y = state.height - 115; b.x = Math.random() * state.width; }
+          ctx.save();
+          ctx.strokeStyle = `rgba(186, 236, 255, ${b.alpha})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(bx, b.y, b.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = `rgba(255,255,255,${b.alpha * 1.1})`;
+          ctx.beginPath();
+          ctx.arc(bx - b.r * 0.3, b.y - b.r * 0.3, b.r * 0.28, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 6. Water Ripples
+        for (let i = state.ripples.length - 1; i >= 0; i--) {
+          const r = state.ripples[i];
+          r.radius += r.speed; r.alpha *= 0.96;
+          if (r.radius >= r.maxRadius || r.alpha <= 0.01) { state.ripples.splice(i, 1); continue; }
+          ctx.save();
+          ctx.strokeStyle = `rgba(186, 244, 255, ${r.alpha})`;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 7. Live Studio Previews
+        animateStudioPreviews(dt);
+
+        requestAnimationFrame(animate);
+      }
+
+      // Canvas Pointer Interactions
+      let lastWake = 0;
+      canvas.addEventListener('pointermove', (e) => {
+        const now = performance.now();
+        if (now - lastWake > 95) {
+          spawnRipple(e.clientX, e.clientY, 55, 0.38);
+          lastWake = now;
+        }
+      });
+      canvas.addEventListener('pointerdown', (e) => {
+        dropFood(e.clientX, e.clientY, 5);
+      });
+
+      /* ===================================================================
+         9. TOASTS, CART & SMOOTH CARD-TO-TANK LAUNCH
+         =================================================================== */
+      function showToast(msg) {
+        const wrap = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        el.className = 'toast-anim glass-bar px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium text-white shadow-2xl flex items-center gap-2.5';
+        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span><span>${msg}</span>`;
+        wrap.innerHTML = '';
+        wrap.appendChild(el);
+        setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 2500);
+      }
+
+      function addFishFromCard(speciesId, originEl = null) {
+        const sp = SPECIES.find(s => s.id === speciesId);
+        if (!sp) return;
+
+        // Calculate exact card viewport origin for smooth entry arc
+        let origin = null;
+        if (originEl) {
+          const rect = originEl.getBoundingClientRect();
+          origin = { x: rect.left + rect.width * 0.5, y: rect.top + rect.height * 0.4 };
+        } else {
+          origin = { x: state.width * 0.5, y: state.height - 90 };
+        }
+
+        // Spawn live animated fish from card into tank
+        const live = new LiveFish(speciesId, state.nextFishUid++, origin);
+        state.tankFish.push(live);
+        if (state.tankFish.length > 26) state.tankFish.shift(); // Keep 60fps silky
+
+        // Add to shopping cart
+        const existing = state.cart.find(c => c.speciesId === speciesId);
+        if (existing) existing.qty += 1;
+        else state.cart.push({ speciesId, qty: 1 });
+
+        updateCartUI();
+        showToast(`${sp.name} launched into your tank!`);
+      }
+
+      function getBillingTotals() {
+        let subtotal = 0;
+        let hasFresh = false, hasSalt = false;
+        for (const item of state.cart) {
+          const sp = SPECIES.find(s => s.id === item.speciesId);
+          if (!sp) continue;
+          subtotal += sp.price * item.qty;
+          if (sp.waterType === 'Freshwater') hasFresh = true;
+          if (sp.waterType === 'Saltwater') hasSalt = true;
+        }
+        const discountEligible = Boolean(state.currentUser && state.currentUser.newMemberDiscountEligible);
+        const discount = discountEligible ? subtotal * 0.10 : 0;
+        const afterDiscount = subtotal - discount;
+        const shipping = subtotal === 0 ? 0 : (state.shippingMethod === 'express' ? 19.99 : (afterDiscount >= 60 ? 0 : 9.99));
+        const tax = afterDiscount * 0.05;
+        const total = afterDiscount + shipping + tax;
+        return { subtotal, discountEligible, discount, shipping, tax, total, mixedWater: hasFresh && hasSalt };
+      }
+
+      function updateCartUI() {
+        const totalQty = state.cart.reduce((s, i) => s + i.qty, 0);
+        const badge = document.getElementById('cartBadge');
+        badge.textContent = totalQty;
+        badge.classList.remove('badge-pop'); void badge.offsetWidth; badge.classList.add('badge-pop');
+        document.getElementById('cartSubtitle').textContent = `${totalQty} fish selected`;
+
+        const bill = getBillingTotals();
+        document.getElementById('cartWaterAdvisory').classList.toggle('hidden', !bill.mixedWater);
+        document.getElementById('cartGuestPromo').classList.toggle('hidden', Boolean(state.currentUser));
+        document.getElementById('cartSubtotal').textContent = `$${bill.subtotal.toFixed(2)}`;
+        document.getElementById('cartDiscountRow').classList.toggle('hidden', !bill.discountEligible || bill.discount <= 0);
+        document.getElementById('cartDiscountAmt').textContent = `-$${bill.discount.toFixed(2)}`;
+        document.getElementById('cartTotal').textContent = `$${(bill.subtotal - bill.discount).toFixed(2)}`;
+
+        const list = document.getElementById('cartItemsList');
+        if (state.cart.length === 0) {
+          list.innerHTML = `<div class="py-14 text-center text-cyan-100/60 text-xs">Your tank cart is empty.<br/>Click "+ Add to Tank" on any fish below to launch it in!</div>`;
+          return;
+        }
+
+        list.innerHTML = state.cart.map(item => {
+          const sp = SPECIES.find(s => s.id === item.speciesId);
+          return `
+            <div class="flex items-center justify-between p-3 rounded-2xl bg-white/10 border border-white/10 gap-2">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-16 h-11 rounded-xl bg-white flex items-center justify-center shrink-0 overflow-hidden">
+                  <canvas class="cart-mini-cv" data-sp="${sp.id}"></canvas>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-white truncate">${sp.name}</div>
+                  <div class="text-[11px] text-emerald-300 font-medium">$${sp.price.toFixed(2)} &bull; ${sp.waterType}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button data-cart-dec="${sp.id}" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 font-bold text-sm">−</button>
+                <span class="w-5 text-center text-xs font-bold">${item.qty}</span>
+                <button data-cart-inc="${sp.id}" class="w-7 h-7 rounded-lg bg-emerald-500 hover:bg-emerald-600 font-bold text-sm">+</button>
+              </div>
+            </div>`;
+        }).join('');
+
+        list.querySelectorAll('.cart-mini-cv').forEach(cv => {
+          const sp = SPECIES.find(s => s.id === cv.dataset.sp);
+          registerStudioPreview(cv, sp, 64, 44, 0.50);
+        });
+      }
+
+      /* ===================================================================
+         10. BOTTOM DOCK & FLOATING EXPAND CARD
+         =================================================================== */
+      const dockTrack = document.getElementById('fishDockTrack');
+      const expandCard = document.getElementById('floatingExpandCard');
+      let hideCardTimer = null;
+
+      function showFloatingCard(sp, slotEl) {
+        clearTimeout(hideCardTimer);
+        const rect = slotEl.getBoundingClientRect();
+        const cardW = 244;
+        const left = Math.max(12, Math.min(window.innerWidth - cardW - 12, rect.left + rect.width * 0.5 - cardW * 0.5));
+        expandCard.style.left = `${left}px`;
+        expandCard.dataset.speciesId = sp.id;
+
+        expandCard.innerHTML = `
+          <div class="p-4 text-center text-slate-800">
+            <div class="flex items-center justify-between text-[10px] font-bold mb-1">
+              <span class="px-2 py-0.5 rounded-full ${sp.waterType === 'Saltwater' ? 'bg-sky-100 text-sky-700' : 'bg-emerald-100 text-emerald-700'}">${sp.waterType}</span>
+              <span class="text-slate-400">${sp.careLevel}</span>
+            </div>
+            <div class="flex justify-center my-1">
+              <canvas id="expandCardCanvas"></canvas>
+            </div>
+            <h4 class="font-display font-bold text-base text-slate-900 leading-tight">${sp.name}</h4>
+            <p class="text-[10px] italic text-slate-400">${sp.latin}</p>
+            <p class="text-[11px] text-slate-600 mt-1.5 line-clamp-2 leading-snug">${sp.description}</p>
+            <div class="flex items-center justify-between mt-2.5 pt-2 border-t border-slate-100">
+              <span class="text-[10px] font-semibold text-emerald-700">${sp.temperament}</span>
+              <span class="font-display font-extrabold text-base text-slate-900">$${sp.price.toFixed(2)}</span>
+            </div>
+          </div>
+          <button data-launch-fish="${sp.id}" class="w-full py-3 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold tracking-wide transition-colors">
+            + Add to Tank
+          </button>`;
+
+        registerStudioPreview(document.getElementById('expandCardCanvas'), sp, 176, 86, 0.96);
+        expandCard.classList.add('visible');
+      }
+
+      function scheduleHideCard() {
+        hideCardTimer = setTimeout(() => expandCard.classList.remove('visible'), 180);
+      }
+
+      expandCard.addEventListener('mouseenter', () => clearTimeout(hideCardTimer));
+      expandCard.addEventListener('mouseleave', scheduleHideCard);
+
+      function renderDock() {
+        const list = state.dockCategory === 'all' ? SPECIES : SPECIES.filter(s => s.category === state.dockCategory);
+        dockTrack.innerHTML = list.map(sp => `
+          <div class="dock-card-slot" data-sp-slot="${sp.id}">
+            <div class="dock-thumb-wrap flex flex-col items-center">
+              <canvas class="dock-slot-cv" data-sp="${sp.id}"></canvas>
+              <span class="text-[10px] font-bold text-slate-700 truncate max-w-[116px] -mt-1">${sp.name}</span>
+              <span class="text-[10px] font-semibold text-emerald-600">$${sp.price.toFixed(2)}</span>
+            </div>
+          </div>
+        `).join('');
+
+        dockTrack.querySelectorAll('.dock-slot-cv').forEach(cv => {
+          const sp = SPECIES.find(s => s.id === cv.dataset.sp);
+          registerStudioPreview(cv, sp, 108, 60, 0.66);
+        });
+
+        dockTrack.querySelectorAll('.dock-card-slot').forEach(slot => {
+          const sp = SPECIES.find(s => s.id === slot.dataset.spSlot);
+          slot.addEventListener('mouseenter', () => showFloatingCard(sp, slot));
+          slot.addEventListener('mouseleave', scheduleHideCard);
+          slot.addEventListener('click', () => showFloatingCard(sp, slot));
+        });
+      }
+
+      /* ===================================================================
+         11. FULL COLLECTION MODAL & QUICK SEARCH
+         =================================================================== */
+      function renderShowAllGrid() {
+        const q = document.getElementById('modalSearchInput').value.trim().toLowerCase();
+        const cat = document.getElementById('modalCatSelect').value;
+        const filtered = SPECIES.filter(sp =>
+          (cat === 'all' || sp.category === cat) &&
+          (sp.name.toLowerCase().includes(q) || sp.description.toLowerCase().includes(q) || sp.waterType.toLowerCase().includes(q) || sp.temperament.toLowerCase().includes(q))
+        );
+
+        const grid = document.getElementById('showAllGrid');
+        grid.innerHTML = filtered.map(sp => `
+          <div class="modal-sp-card rounded-2xl border border-slate-100 bg-slate-50/70 p-4 flex flex-col justify-between hover:shadow-lg transition-all">
+            <div>
+              <div class="flex items-center justify-between text-[11px] font-bold mb-2">
+                <span class="px-2.5 py-0.5 rounded-full ${sp.waterType === 'Saltwater' ? 'bg-sky-100 text-sky-700' : 'bg-emerald-100 text-emerald-700'}">${sp.waterType} &bull; ${sp.careLevel}</span>
+                <span class="font-display font-extrabold text-base text-slate-900">$${sp.price.toFixed(2)}</span>
+              </div>
+              <div class="bg-white rounded-xl border border-slate-100 py-2 flex justify-center my-2">
+                <canvas class="modal-sp-cv" data-sp="${sp.id}"></canvas>
+              </div>
+              <h4 class="font-display font-bold text-base text-slate-900">${sp.name}</h4>
+              <p class="text-[11px] italic text-slate-400">${sp.latin}</p>
+              <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${sp.description}</p>
+              <div class="mt-2.5 inline-block px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[10px] font-semibold text-slate-600">${sp.temperament}</div>
+            </div>
+            <button data-launch-fish="${sp.id}" class="mt-4 w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold transition-colors">
+              + Add to Tank
+            </button>
+          </div>
+        `).join('');
+
+        grid.querySelectorAll('.modal-sp-cv').forEach(cv => {
+          const sp = SPECIES.find(s => s.id === cv.dataset.sp);
+          registerStudioPreview(cv, sp, 176, 86, 0.94);
+        });
+      }
+
+      /* ===================================================================
+         12. AUTHENTICATION FLOW (SIGN IN, REGISTER, 10% DISCOUNT)
+         =================================================================== */
+      function updateAuthUI() {
+        const navLabel = document.getElementById('authNavLabel');
+        const drop = document.getElementById('accountDropdown');
+        if (state.currentUser) {
+          navLabel.textContent = state.currentUser.name.split(' ')[0];
+          document.getElementById('acctDropName').textContent = state.currentUser.name;
+          document.getElementById('acctDropEmail').textContent = state.currentUser.email;
+          document.getElementById('acctDropBadge').classList.toggle('hidden', !state.currentUser.newMemberDiscountEligible);
+          document.getElementById('ordersCountPill').textContent = getOrders().length;
+        } else {
+          navLabel.textContent = 'Sign In / Register';
+          drop.classList.add('hidden');
+        }
+        updateCartUI();
+        if (!document.getElementById('checkoutModal').classList.contains('hidden')) {
+          renderCheckoutSummary();
+        }
+      }
+
+      function openAuthModal(tab = 'signin') {
+        const modal = document.getElementById('authModal');
+        modal.classList.remove('hidden'); modal.classList.add('flex');
+        switchAuthTab(tab);
+      }
+      function closeAuthModal() {
+        const modal = document.getElementById('authModal');
+        modal.classList.add('hidden'); modal.classList.remove('flex');
+      }
+      function switchAuthTab(tab) {
+        const isReg = tab === 'register';
+        document.getElementById('signInForm').classList.toggle('hidden', isReg);
+        document.getElementById('registerForm').classList.toggle('hidden', !isReg);
+        document.getElementById('tabSignIn').className = isReg ? 'py-2 rounded-lg text-xs font-semibold text-cyan-100/70 hover:text-white' : 'py-2 rounded-lg text-xs font-semibold bg-white/15 text-white';
+        document.getElementById('tabRegister').className = isReg ? 'py-2 rounded-lg text-xs font-semibold bg-emerald-500 text-white' : 'py-2 rounded-lg text-xs font-semibold text-cyan-100/70 hover:text-white';
+      }
+
+      document.getElementById('registerForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('regName').value.trim();
+        const email = document.getElementById('regEmail').value.trim().toLowerCase();
+        const phone = document.getElementById('regPhone').value.trim();
+        const pass = document.getElementById('regPass').value;
+        const pass2 = document.getElementById('regPass2').value;
+        const err = document.getElementById('regError');
+
+        if (pass !== pass2) {
+          err.textContent = 'Passwords do not match.'; err.classList.remove('hidden'); return;
+        }
+        const users = getUsers();
+        if (users.some(u => u.email === email)) {
+          err.textContent = 'An account with this email already exists.'; err.classList.remove('hidden'); return;
+        }
+        err.classList.add('hidden');
+
+        const newUser = { name, email, phone, pass, newMemberDiscountEligible: true };
+        users.push(newUser);
+        saveUsers(users);
+        saveSession(newUser);
+        updateAuthUI();
+        closeAuthModal();
+        showToast('Welcome! Your 10% New Registration Discount is now active!');
+      });
+
+      document.getElementById('signInForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('siEmail').value.trim().toLowerCase();
+        const pass = document.getElementById('siPassword').value;
+        const err = document.getElementById('siError');
+        const user = getUsers().find(u => u.email === email && u.pass === pass);
+        if (!user) {
+          err.textContent = 'Invalid email or password. Try creating a new account!'; err.classList.remove('hidden'); return;
+        }
+        err.classList.add('hidden');
+        saveSession(user);
+        updateAuthUI();
+        closeAuthModal();
+        showToast(`Welcome back, ${user.name}!`);
+      });
+
+      /* ===================================================================
+         13. 4-STEP CHECKOUT FLOW & BILLING ENGINE
+         =================================================================== */
+      function setCheckoutStep(step) {
+        state.checkoutStep = step;
+        [1, 2, 3, 4].forEach(n => {
+          document.getElementById(`coStep${n}`).classList.toggle('hidden', n !== step);
+          const ind = document.querySelector(`[data-step-ind="${n}"]`);
+          if (ind) {
+            ind.className = n <= step
+              ? 'px-2.5 py-1 rounded-full bg-emerald-500 text-white'
+              : 'px-2.5 py-1 rounded-full bg-slate-800 text-slate-400';
+          }
+        });
+        renderCheckoutSummary();
+      }
+
+      function renderCheckoutSummary() {
+        const bill = getBillingTotals();
+        document.getElementById('coWaterWarning').classList.toggle('hidden', !bill.mixedWater);
+        document.getElementById('coGuestDiscountBanner').classList.toggle('hidden', Boolean(state.currentUser));
+        document.getElementById('stdShipPriceLabel').textContent = (bill.subtotal - bill.discount) >= 60 ? 'FREE' : '$9.99';
+
+        // Review items
+        document.getElementById('coReviewItems').innerHTML = state.cart.map(item => {
+          const sp = SPECIES.find(s => s.id === item.speciesId);
+          return `
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+              <div>
+                <div class="font-bold text-sm text-slate-900">${sp.name} <span class="text-xs font-normal text-slate-500">× ${item.qty}</span></div>
+                <div class="text-[11px] text-slate-500">${sp.waterType} &bull; ${sp.temperament}</div>
+              </div>
+              <div class="font-bold text-sm text-slate-900">$${(sp.price * item.qty).toFixed(2)}</div>
+            </div>`;
+        }).join('');
+
+        // Sidebar mini list
+        document.getElementById('coSidebarMiniItems').innerHTML = state.cart.map(item => {
+          const sp = SPECIES.find(s => s.id === item.speciesId);
+          return `<div class="flex justify-between text-slate-700"><span>${sp.name} × ${item.qty}</span><span class="font-semibold">$${(sp.price * item.qty).toFixed(2)}</span></div>`;
+        }).join('');
+
+        document.getElementById('billSubtotal').textContent = `$${bill.subtotal.toFixed(2)}`;
+        document.getElementById('billDiscountRow').classList.toggle('hidden', !bill.discountEligible || bill.discount <= 0);
+        document.getElementById('billDiscount').textContent = `-$${bill.discount.toFixed(2)}`;
+        document.getElementById('billShipping').textContent = bill.shipping === 0 ? 'FREE' : `$${bill.shipping.toFixed(2)}`;
+        document.getElementById('billTax').textContent = `$${bill.tax.toFixed(2)}`;
+        document.getElementById('billTotal').textContent = `$${bill.total.toFixed(2)}`;
+        document.getElementById('payBtnAmount').textContent = `$${bill.total.toFixed(2)}`;
+      }
+
+      function openCheckout() {
+        if (state.cart.length === 0) { showToast('Add at least one fish to your tank first!'); return; }
+        if (state.currentUser) {
+          document.getElementById('addrName').value = document.getElementById('addrName').value || state.currentUser.name;
+          document.getElementById('addrEmail').value = document.getElementById('addrEmail').value || state.currentUser.email;
+          document.getElementById('addrPhone').value = document.getElementById('addrPhone').value || state.currentUser.phone;
+        }
+        const m = document.getElementById('checkoutModal');
+        m.classList.remove('hidden'); m.classList.add('flex');
+        setCheckoutStep(1);
+      }
+
+      function closeCheckout() {
+        const m = document.getElementById('checkoutModal');
+        m.classList.add('hidden'); m.classList.remove('flex');
+      }
+
+      /* ===================================================================
+         14. GLOBAL EVENT WIRING
+         =================================================================== */
+      document.addEventListener('click', (e) => {
+        // Launch fish from any card
+        const launchBtn = e.target.closest('[data-launch-fish]');
+        if (launchBtn) {
+          const spId = launchBtn.dataset.launchFish;
+          const cardEl = launchBtn.closest('.expand-card, .modal-sp-card') || launchBtn;
+          addFishFromCard(spId, cardEl);
+          expandCard.classList.remove('visible');
+          return;
+        }
+
+        // Cart qty +/-
+        const inc = e.target.closest('[data-cart-inc]');
+        if (inc) { addFishFromCard(inc.dataset.cartInc, null); return; }
+        const dec = e.target.closest('[data-cart-dec]');
+        if (dec) {
+          const idx = state.cart.findIndex(c => c.speciesId === dec.dataset.cartDec);
+          if (idx > -1) {
+            state.cart[idx].qty -= 1;
+            if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+            updateCartUI();
+          }
+          return;
+        }
+      });
+
+      // Habitat & Lighting Switchers
+      document.querySelectorAll('.habitat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.habitat = btn.dataset.habitat;
+          document.querySelectorAll('.habitat-btn').forEach(b => b.className = 'habitat-btn px-3 py-1 rounded-full text-[11px] font-semibold text-cyan-100/75 hover:text-white transition-all');
+          btn.className = 'habitat-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-500 text-white transition-all';
+          showToast(`Habitat switched to ${btn.textContent}`);
+        });
+      });
+
+      document.querySelectorAll('.light-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.lighting = btn.dataset.lighting;
+          document.querySelectorAll('.light-btn').forEach(b => b.className = 'light-btn px-3 py-1 rounded-full text-[11px] font-semibold text-cyan-100/75 hover:text-white transition-all');
+          btn.className = 'light-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-white/20 text-white transition-all';
+          showToast(`Lighting set to ${btn.textContent.trim()}`);
+        });
+      });
+
+      // Dock Category Filter & Scroll Arrows
+      document.querySelectorAll('.dock-cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.dockCategory = btn.dataset.cat;
+          document.querySelectorAll('.dock-cat-btn').forEach(b => b.className = 'dock-cat-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-white text-slate-600 hover:bg-slate-200/70 border border-slate-200/70 transition-colors');
+          btn.className = 'dock-cat-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-900 text-white transition-colors';
+          renderDock();
+        });
+      });
+      document.getElementById('dockPrevBtn').addEventListener('click', () => dockTrack.scrollBy({ left: -280, behavior: 'smooth' }));
+      document.getElementById('dockNextBtn').addEventListener('click', () => dockTrack.scrollBy({ left: 280, behavior: 'smooth' }));
+
+      // Feed & Sound
+      document.getElementById('feedFishBtn').addEventListener('click', () => {
+        dropFood(state.width * (0.32 + Math.random() * 0.36), state.height * 0.32, 6);
+        showToast('Dropped glowing fish food pellets');
+      });
+      document.getElementById('soundToggleBtn').addEventListener('click', () => {
+        const on = SoundEngine.toggle();
+        document.getElementById('soundOnIcon').classList.toggle('hidden', !on);
+        document.getElementById('soundOffIcon').classList.toggle('hidden', on);
+        showToast(on ? 'Water soundscape enabled' : 'Sound muted');
+      });
+
+      // Auth Nav & Dropdown
+      document.getElementById('authNavBtn').addEventListener('click', () => {
+        if (state.currentUser) document.getElementById('accountDropdown').classList.toggle('hidden');
+        else openAuthModal('signin');
+      });
+      document.getElementById('tabSignIn').addEventListener('click', () => switchAuthTab('signin'));
+      document.getElementById('tabRegister').addEventListener('click', () => switchAuthTab('register'));
+      document.getElementById('switchToRegisterLink').addEventListener('click', () => switchAuthTab('register'));
+      document.getElementById('closeAuthBtn').addEventListener('click', closeAuthModal);
+      document.getElementById('authBackdrop').addEventListener('click', closeAuthModal);
+      document.getElementById('signOutBtn').addEventListener('click', () => {
+        saveSession(null); updateAuthUI(); showToast('Signed out');
+      });
+
+      // Cart Drawer
+      const cartOverlay = document.getElementById('cartOverlay'), cartPanel = document.getElementById('cartPanel');
+      const openCart = () => { cartOverlay.classList.remove('hidden'); requestAnimationFrame(() => cartPanel.classList.remove('translate-x-full')); };
+      const closeCart = () => { cartPanel.classList.add('translate-x-full'); setTimeout(() => cartOverlay.classList.add('hidden'), 280); };
+      document.getElementById('openCartBtn').addEventListener('click', openCart);
+      document.getElementById('closeCartBtn').addEventListener('click', closeCart);
+      document.getElementById('cartBackdrop').addEventListener('click', closeCart);
+      document.getElementById('clearCartBtn').addEventListener('click', () => { state.cart = []; updateCartUI(); showToast('Cart cleared'); });
+      document.getElementById('cartQuickRegisterBtn').addEventListener('click', () => { closeCart(); openAuthModal('register'); });
+      document.getElementById('proceedCheckoutBtn').addEventListener('click', () => { closeCart(); openCheckout(); });
+
+      // Show All Modal
+      const showAllModal = document.getElementById('showAllModal');
+      document.getElementById('showAllBtn').addEventListener('click', () => {
+        showAllModal.classList.remove('hidden'); showAllModal.classList.add('flex');
+        renderShowAllGrid();
+      });
+      const closeShowAll = () => { showAllModal.classList.add('hidden'); showAllModal.classList.remove('flex'); };
+      document.getElementById('closeShowAllBtn').addEventListener('click', closeShowAll);
+      document.getElementById('showAllBackdrop').addEventListener('click', closeShowAll);
+      document.getElementById('modalSearchInput').addEventListener('input', renderShowAllGrid);
+      document.getElementById('modalCatSelect').addEventListener('change', renderShowAllGrid);
+
+      // Quick Search Modal
+      const searchModal = document.getElementById('searchModal'), qInput = document.getElementById('quickSearchInput'), qRes = document.getElementById('quickSearchResults');
+      function renderQuickSearch(val) {
+        const q = val.trim().toLowerCase();
+        const list = SPECIES.filter(s => s.name.toLowerCase().includes(q) || s.waterType.toLowerCase().includes(q) || s.description.toLowerCase().includes(q));
+        qRes.innerHTML = list.map(sp => `
+          <div class="flex items-center justify-between p-2.5 rounded-xl hover:bg-white/10">
+            <div>
+              <div class="text-sm font-bold text-white">${sp.name} <span class="text-[11px] font-normal text-cyan-200/70">(${sp.waterType})</span></div>
+              <div class="text-[11px] text-emerald-300">$${sp.price.toFixed(2)} &bull; ${sp.temperament}</div>
+            </div>
+            <button data-launch-fish="${sp.id}" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-xs font-bold text-white">+ Add</button>
+          </div>`).join('') || `<div class="p-4 text-center text-xs text-cyan-100/60">No species found</div>`;
+      }
+      document.getElementById('openSearchBtn').addEventListener('click', () => {
+        searchModal.classList.remove('hidden'); searchModal.classList.add('flex');
+        qInput.value = ''; renderQuickSearch(''); setTimeout(() => qInput.focus(), 40);
+      });
+      const closeSearch = () => { searchModal.classList.add('hidden'); searchModal.classList.remove('flex'); };
+      document.getElementById('closeSearchBtn').addEventListener('click', closeSearch);
+      document.getElementById('searchBackdrop').addEventListener('click', closeSearch);
+      qInput.addEventListener('input', (e) => renderQuickSearch(e.target.value));
+
+      // Checkout Navigation & Payment Tabs
+      document.getElementById('closeCheckoutBtn').addEventListener('click', closeCheckout);
+      document.getElementById('checkoutBackdrop').addEventListener('click', closeCheckout);
+      document.getElementById('coInlineRegisterBtn').addEventListener('click', () => openAuthModal('register'));
+      document.getElementById('toStep2Btn').addEventListener('click', () => setCheckoutStep(2));
+      document.getElementById('backToStep1Btn').addEventListener('click', () => setCheckoutStep(1));
+      document.getElementById('backToStep2Btn').addEventListener('click', () => setCheckoutStep(2));
+
+      document.querySelectorAll('input[name="shipMethod"]').forEach(r => {
+        r.addEventListener('change', (e) => { state.shippingMethod = e.target.value; renderCheckoutSummary(); });
+      });
+
+      document.getElementById('toStep3Btn').addEventListener('click', () => {
+        const req = ['addrName', 'addrPhone', 'addrEmail', 'addrStreet', 'addrCity', 'addrState', 'addrPin'];
+        const missing = req.some(id => !document.getElementById(id).value.trim());
+        const err = document.getElementById('addrError');
+        if (missing) { err.textContent = 'Please fill in all required (*) delivery address fields.'; err.classList.remove('hidden'); return; }
+        err.classList.add('hidden');
+        setCheckoutStep(3);
+      });
+
+      document.querySelectorAll('.pay-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.paymentMethod = btn.dataset.pay;
+          document.querySelectorAll('.pay-tab-btn').forEach(b => b.className = 'pay-tab-btn py-2.5 px-3 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-50');
+          btn.className = 'pay-tab-btn py-2.5 px-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 text-xs font-bold';
+          ['upi', 'card', 'netbanking', 'cod'].forEach(p => {
+            document.getElementById(`payPanel${p.charAt(0).toUpperCase() + p.slice(1)}`).classList.toggle('hidden', p !== state.paymentMethod);
+          });
+        });
+      });
+
+      // Live Card Preview Formatting
+      document.getElementById('cardNumInput').addEventListener('input', (e) => {
+        const v = e.target.value.replace(/\D/g, '').slice(0, 16).replace(/(.{4})/g, '$1 ').trim();
+        e.target.value = v;
+        document.getElementById('cardPreviewNum').textContent = v || '•••• •••• •••• 4242';
+      });
+      document.getElementById('cardNameInput').addEventListener('input', (e) => {
+        document.getElementById('cardPreviewName').textContent = (e.target.value || 'AQUA MEMBER').toUpperCase();
+      });
+      document.getElementById('cardExpInput').addEventListener('input', (e) => {
+        document.getElementById('cardPreviewExp').textContent = e.target.value || '12/28';
+      });
+
+      // Place Order -> Step 4 Processing & Confirmation
+      document.getElementById('placeOrderBtn').addEventListener('click', () => {
+        const bill = getBillingTotals();
+        const orderId = `#AQ-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+        const addrSummary = `${document.getElementById('addrStreet').value.trim()}, ${document.getElementById('addrCity').value.trim()} ${document.getElementById('addrPin').value.trim()}`;
+        const payLabel = { upi: 'UPI / Instant QR', card: 'Credit / Debit Card', netbanking: `Net Banking (${document.getElementById('bankSelect').value})`, cod: 'Cash on Delivery' }[state.paymentMethod];
+        const delDate = new Date(Date.now() + (state.shippingMethod === 'express' ? 1 : 3) * 86400000).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+
+        const orderRecord = {
+          id: orderId, date: new Date().toLocaleDateString(), deliveryDate: delDate,
+          address: addrSummary, payment: payLabel,
+          items: state.cart.map(i => ({ ...i, sp: SPECIES.find(s => s.id === i.speciesId) })),
+          bill
+        };
+
+        setCheckoutStep(4);
+        document.getElementById('coProcessing').classList.remove('hidden');
+        document.getElementById('invoicePrintArea').classList.add('hidden');
+
+        setTimeout(() => {
+          saveOrder(orderRecord);
+          document.getElementById('coProcessing').classList.add('hidden');
+          document.getElementById('invoicePrintArea').classList.remove('hidden');
+          document.getElementById('confOrderId').textContent = orderId;
+          document.getElementById('confDeliveryDate').textContent = delDate;
+          document.getElementById('confAddress').textContent = addrSummary;
+          document.getElementById('confPayment').textContent = payLabel;
+
+          const sav = document.getElementById('confSavingsBadge');
+          if (bill.discount > 0) {
+            sav.textContent = `You saved $${bill.discount.toFixed(2)} (10% New Member)`;
+            sav.classList.remove('hidden');
+          } else sav.classList.add('hidden');
+
+          document.getElementById('confItemsList').innerHTML = orderRecord.items.map(it => `
+            <div class="flex justify-between py-1.5 border-b border-slate-100">
+              <span>${it.sp.name} × ${it.qty}</span>
+              <span class="font-semibold">$${(it.sp.price * it.qty).toFixed(2)}</span>
+            </div>`).join('');
+
+          state.cart = [];
+          updateCartUI();
+          updateAuthUI();
+        }, 1250);
+      });
+
+      document.getElementById('printInvoiceBtn').addEventListener('click', () => window.print());
+      document.getElementById('backToAquariumBtn').addEventListener('click', closeCheckout);
+
+      // My Orders Modal
+      const ordersModal = document.getElementById('ordersModal');
+      document.getElementById('openOrdersBtn').addEventListener('click', () => {
+        document.getElementById('accountDropdown').classList.add('hidden');
+        const orders = getOrders();
+        const cont = document.getElementById('ordersListContainer');
+        cont.innerHTML = orders.length === 0
+          ? `<div class="py-12 text-center text-xs text-slate-400">You haven't placed any orders yet.</div>`
+          : orders.map(o => `
+            <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2 text-xs">
+              <div class="flex justify-between items-center">
+                <span class="font-display font-bold text-sm text-slate-900">${o.id}</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">Confirmed</span>
+              </div>
+              <div class="text-slate-500">Est. Delivery: <strong>${o.deliveryDate}</strong> &bull; ${o.payment}</div>
+              <div class="text-slate-600">${o.items.map(i => `${i.sp.name} (×${i.qty})`).join(', ')}</div>
+              <div class="pt-2 border-t border-slate-200 flex justify-between font-bold text-slate-900">
+                <span>Total Paid</span><span class="text-emerald-600">$${o.bill.total.toFixed(2)}</span>
+              </div>
+            </div>`).join('');
+        ordersModal.classList.remove('hidden'); ordersModal.classList.add('flex');
+      });
+      const closeOrders = () => { ordersModal.classList.add('hidden'); ordersModal.classList.remove('flex'); };
+      document.getElementById('closeOrdersBtn').addEventListener('click', closeOrders);
+      document.getElementById('ordersBackdrop').addEventListener('click', closeOrders);
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { closeSearch(); closeShowAll(); closeCart(); closeAuthModal(); closeCheckout(); closeOrders(); }
+      });
+
+      /* ===================================================================
+         15. INITIALIZE LIVING WATERS
+         =================================================================== */
+      window.onload = function () {
+        loadAuthState();
+        updateAuthUI();
+        renderDock();
+
+        // Pre-populate the live habitat with a scenic mix of 7 distinct species
+        const initialSpecies = ['betta', 'discus', 'angelfish', 'clownfish', 'neon_tetra', 'kuhli_loach', 'blue_tang'];
+        initialSpecies.forEach(id => {
+          state.tankFish.push(new LiveFish(id, state.nextFishUid++, null));
+        });
+
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>
